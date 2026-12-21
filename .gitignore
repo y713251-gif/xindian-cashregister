@@ -1,0 +1,19 @@
+# 金鑰與密碼絕對不要進 repo
+*.jks
+keystore-info.txt
+
+# 簽名檔
+*.idsig
+
+# 建置中間檔
+app-unsigned.apk
+app-aligned.apk
+classes/
+dex-out/
+*.class
+compiled.zip
+
+# 本機工具鏈與下載檔
+android-sdk/
+jdk17/
+downloads/

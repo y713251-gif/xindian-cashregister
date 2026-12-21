@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>新店收銀機</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --yellow: #ffd200;
+    --yellow-deep: #f0bd00;
+    --ink: #14264d;
+    --bg: #fffbe6;
+    --surface: #ffffff;
+    --surface2: #fff3bf;
+    --green: #0d8a3b;
+    --red: #d40000;
+    --muted: #6b7280;
+    --border: #e8dd9a;
+    --shadow: rgba(20, 38, 77, .12);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --yellow: #ffd200;
+      --ink: #f5f7fa;
+      --bg: #0d1b2e;
+      --surface: #16263f;
+      --surface2: #1d3252;
+      --green: #2ee06a;
+      --red: #ff3b30;
+      --muted: #9fb0c8;
+      --border: #2a4066;
+      --shadow: rgba(0, 0, 0, .35);
+    }
+  }
+  html, body { background: var(--bg); color: var(--ink); }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif; }
+  #app { max-width: 560px; margin: 0 auto; padding-bottom: 24px; }
+
+  .titlebar { background: var(--yellow); color: #14264d; text-align: center; font-size: 20px; font-weight: 800; padding: 12px 16px; }
+
+  .totalbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; background: var(--bg); border-bottom: 1px solid var(--border); }
+  .totalbar .t-label { font-size: 14px; color: var(--muted); display: block; }
+  .totalbar .t-amount { font-size: 34px; font-weight: 800; color: var(--green); line-height: 1.1; }
+  .totalbar .t-cups { font-size: 14px; color: var(--green); font-weight: 700; margin-left: 6px; }
+  .btn-checkout { background: var(--yellow); color: #14264d; border: none; border-radius: 12px; font-size: 22px; font-weight: 800; padding: 14px 22px; cursor: pointer; box-shadow: 0 2px 6px var(--shadow); }
+  .btn-checkout:disabled { opacity: .45; cursor: default; box-shadow: none; }
+
+  .menu-head { display: flex; justify-content: flex-end; padding: 12px 14px 0; }
+  .btn-ghost { background: transparent; border: 1.5px solid var(--border); color: var(--ink); border-radius: 999px; padding: 7px 16px; font-size: 15px; cursor: pointer; }
+
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 10px 14px; }
+  .tile { background: var(--surface); border: 1.5px solid var(--border); border-radius: 14px; padding: 16px 6px 14px; text-align: center; cursor: pointer; box-shadow: 0 1px 3px var(--shadow); }
+  .tile .name { font-size: 19px; font-weight: 700; line-height: 1.25; overflow-wrap: break-word; }
+  .tile .price { font-size: 16px; color: var(--muted); margin-top: 6px; }
+  .tile .qty-badge { display: inline-block; background: var(--yellow); color: #14264d; border-radius: 999px; min-width: 26px; padding: 2px 8px; font-size: 14px; font-weight: 800; margin-top: 6px; }
+  .tile.soldout { opacity: .45; cursor: default; }
+  .tile.soldout .name::after { content: "（售完）"; font-size: 13px; color: var(--red); }
+
+  .card { background: var(--surface); border: 1.5px solid var(--border); border-radius: 14px; margin: 10px 14px; padding: 14px; box-shadow: 0 1px 3px var(--shadow); }
+  .card h3 { font-size: 17px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+  .order-line { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px dashed var(--border); }
+  .order-line:last-child { border-bottom: none; }
+  .order-line .nm { flex: 1; font-size: 16px; overflow-wrap: break-word; }
+  .order-line .pr { font-size: 16px; color: var(--green); font-weight: 700; white-space: nowrap; }
+  .stepper { display: flex; align-items: center; gap: 2px; }
+  .stepper button { width: 30px; height: 30px; border-radius: 8px; border: 1.5px solid var(--border); background: var(--surface2); color: var(--ink); font-size: 18px; font-weight: 800; cursor: pointer; }
+  .stepper span { min-width: 26px; text-align: center; font-size: 16px; font-weight: 700; color: var(--green); }
+  .sum-row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 16px; }
+  .sum-row .v { font-weight: 700; color: var(--green); }
+  .sum-row.total { font-size: 20px; font-weight: 800; border-top: 1px solid var(--border); margin-top: 4px; padding-top: 10px; }
+  .sum-row.total .v { color: var(--green); }
+  .btn-clear { background: transparent; border: 1.5px solid var(--border); color: var(--muted); border-radius: 999px; padding: 6px 14px; font-size: 14px; cursor: pointer; }
+
+  .revenue-bar { background: var(--yellow); color: #14264d; border-radius: 14px; margin: 14px 14px 4px; padding: 14px 16px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .revenue-bar .rb-label { font-size: 17px; font-weight: 700; }
+  .revenue-bar .rb-amount { font-size: 30px; font-weight: 800; }
+  .revenue-bar .rb-meta { font-size: 16px; font-weight: 700; margin-left: auto; }
+
+  .records { padding: 6px 0; }
+  .records h2 { font-size: 17px; padding: 10px 16px 2px; }
+  .empty-note { text-align: center; color: var(--muted); padding: 18px 0 8px; font-size: 15px; }
+  .sale-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .sale-head .time { font-size: 14px; color: var(--muted); }
+  .sale-head .ordno { font-size: 24px; font-weight: 800; color: var(--yellow-deep); }
+  .sale-head .ordno .u { font-size: 15px; font-weight: 700; color: var(--muted); }
+  .sale-head .meta { margin-left: auto; font-size: 16px; font-weight: 700; color: var(--green); }
+  .sale-head .btn-void { background: transparent; border: 1.5px solid var(--red); color: var(--red); border-radius: 999px; padding: 4px 12px; font-size: 13px; cursor: pointer; }
+  .sale.voided { opacity: .55; }
+  .sale.voided .sale-head .meta { color: var(--muted); }
+  .void-tag { color: var(--red); font-weight: 800; font-size: 14px; }
+  .sale-line { display: flex; gap: 8px; padding: 5px 0; font-size: 15px; border-bottom: 1px dashed var(--border); }
+  .sale-line:last-of-type { border-bottom: none; }
+  .sale-line .nm { flex: 1; overflow-wrap: break-word; }
+  .sale-line .pr { white-space: nowrap; }
+  .sale-line .sub { white-space: nowrap; font-weight: 700; color: var(--green); }
+  .sale-sum { display: flex; justify-content: space-between; padding: 4px 0; font-size: 15px; }
+  .sale-sum .v { font-weight: 700; }
+  .sale-sum .v.green { color: var(--green); }
+  .sale-sum .v.red { color: var(--red); }
+  .sale-sum.big { font-size: 17px; font-weight: 800; border-top: 1px solid var(--border); margin-top: 4px; padding-top: 8px; }
+  .sale-sum.big .v { color: var(--green); }
+
+  .overlay { position: fixed; inset: 0; z-index: 50; background: var(--bg); overflow-y: auto; }
+  .overlay-inner { max-width: 560px; margin: 0 auto; padding-bottom: 32px; }
+  .co-top { position: sticky; top: 0; z-index: 10; background: var(--bg); display: flex; gap: 8px; align-items: stretch; padding: 12px 14px; border-bottom: 1px solid var(--border); }
+  .co-top .cell { flex: 1; text-align: center; }
+  .co-top .cell .lb { font-size: 15px; font-weight: 800; }
+  .co-top .cell .amt { font-size: 30px; font-weight: 800; line-height: 1.15; }
+  .co-top .cell .amt.green { color: var(--green); }
+  .co-top .cell .amt.red { color: var(--red); }
+  .co-top .btn-confirm { flex: 1.2; background: var(--yellow); color: #14264d; border: none; border-radius: 12px; font-size: 18px; font-weight: 800; padding: 8px; cursor: pointer; line-height: 1.25; }
+  .co-top .btn-confirm small { display: block; font-size: 13px; font-weight: 700; }
+  .co-top .btn-confirm:disabled { opacity: .5; cursor: default; }
+  .co-sub { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; font-size: 16px; }
+  .co-sub .cashrecv { color: var(--green); font-weight: 700; }
+  .btn-cancel { background: transparent; border: 1.5px solid var(--border); color: var(--ink); border-radius: 999px; padding: 6px 14px; font-size: 15px; cursor: pointer; }
+  .cashbox { margin: 6px 14px; background: var(--surface); border: 2px solid var(--green); border-radius: 14px; padding: 12px 14px; position: relative; }
+  .cashbox .cb-label { font-size: 14px; color: var(--muted); }
+  .cashbox .cb-amount { font-size: 38px; font-weight: 800; color: var(--green); line-height: 1.15; }
+  .cashbox input { width: 100%; font-size: 38px; font-weight: 800; color: var(--green); border: none; outline: none; background: transparent; padding: 0; }
+  .cashbox .cb-toggle { position: absolute; top: 10px; right: 10px; background: var(--surface2); border: 1.5px solid var(--border); color: var(--ink); border-radius: 999px; padding: 6px 12px; font-size: 13px; cursor: pointer; }
+  .row-btns { display: flex; gap: 10px; padding: 6px 14px; }
+  .btn-half { flex: 1; border-radius: 12px; padding: 12px; font-size: 17px; font-weight: 800; cursor: pointer; border: 1.5px solid var(--border); background: var(--surface); color: var(--ink); }
+  .quick-label { font-size: 15px; font-weight: 800; padding: 12px 16px 6px; }
+  .quick-row { display: flex; gap: 8px; padding: 0 14px 8px; }
+  .quick-row button { flex: 1; border-radius: 12px; padding: 12px 0; font-size: 17px; font-weight: 800; cursor: pointer; border: none; }
+  .quick-add button { background: var(--green); color: #fff; }
+  .quick-sub button { background: var(--surface2); color: var(--ink); border: 1.5px solid var(--border); }
+  @media (prefers-color-scheme: dark) {
+    .quick-add button { background: #1d9e4b; }
+  }
+  .done-trio { display: flex; gap: 8px; padding: 14px; }
+  .done-trio .cell { flex: 1; text-align: center; background: var(--surface); border: 1.5px solid var(--border); border-radius: 14px; padding: 14px 4px; }
+  .done-trio .cell .lb { font-size: 15px; font-weight: 800; }
+  .done-trio .cell .amt { font-size: 28px; font-weight: 800; margin-top: 4px; }
+  .done-trio .cell .amt.green { color: var(--green); }
+  .done-trio .cell .amt.red { color: var(--red); }
+  .done-top { padding: 12px 14px 0; }
+  .btn-next { width: 100%; background: var(--yellow); color: #14264d; border: none; border-radius: 12px; font-size: 20px; font-weight: 800; padding: 14px; cursor: pointer; }
+
+  .edit-row { background: var(--surface); border: 1.5px solid var(--border); border-radius: 12px; margin: 8px 14px; padding: 10px 12px; }
+  .edit-row .er-top { display: flex; gap: 8px; }
+  .edit-row input[type=text], .edit-row input[type=number] { font-size: 16px; padding: 8px; border: 1.5px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--ink); }
+  .edit-row input[type=text] { flex: 1; min-width: 0; }
+  .edit-row input[type=number] { width: 84px; }
+  .edit-row .er-bot { display: flex; align-items: center; gap: 12px; margin-top: 8px; font-size: 15px; }
+  .edit-row .er-bot label { display: flex; align-items: center; gap: 5px; cursor: pointer; }
+  .btn-del { margin-left: auto; background: transparent; border: 1.5px solid var(--red); color: var(--red); border-radius: 999px; padding: 5px 12px; font-size: 14px; cursor: pointer; }
+  .btn-add { display: block; margin: 12px 14px; width: calc(100% - 28px); background: var(--yellow); color: #14264d; border: none; border-radius: 12px; font-size: 17px; font-weight: 800; padding: 12px; cursor: pointer; }
+  .edit-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px 4px; }
+  .edit-head h2 { font-size: 19px; }
+
+  .del-backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(20, 38, 77, .45); display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .del-backdrop[hidden] { display: none; }
+  .del-card { background: var(--surface); border: 2px solid var(--yellow); border-radius: 16px; padding: 20px 18px; width: 100%; max-width: 340px; box-shadow: 0 8px 24px var(--shadow); }
+  .del-title { font-size: 19px; font-weight: 800; text-align: center; }
+  .del-msg { font-size: 17px; text-align: center; margin: 14px 0 18px; line-height: 1.5; overflow-wrap: break-word; }
+  .del-btns { display: flex; gap: 10px; }
+  .del-btns button { flex: 1; border-radius: 12px; padding: 12px; font-size: 17px; font-weight: 800; cursor: pointer; }
+  .btn-del-cancel { background: var(--surface); border: 1.5px solid var(--border); color: var(--ink); }
+  .btn-del-confirm { background: var(--red); border: none; color: #fff; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="titlebar">新店收銀機</div>
+  <div class="totalbar">
+    <div>
+      <span class="t-label">合計</span>
+      <span class="t-amount" id="totalAmount">$0</span><span class="t-cups" id="totalCups"></span>
+    </div>
+    <button class="btn-checkout" id="checkoutBtn">收款結帳</button>
+  </div>
+  <div class="menu-head"><button class="btn-ghost" id="editMenuBtn">編輯菜單</button></div>
+  <main class="grid" id="menuGrid"></main>
+
+  <section class="card" id="orderCard" hidden>
+    <h3>目前訂單 <button class="btn-clear" id="clearOrderBtn">清空</button></h3>
+    <div id="orderLines"></div>
+    <div class="sum-row"><span>折扣</span><span class="stepper"><button id="discMinus">−</button><span id="discAmount">$0</span><button id="discPlus">＋</button></span></div>
+    <div class="sum-row total"><span>合計</span><span class="v" id="orderTotal">$0</span></div>
+  </section>
+
+  <div class="revenue-bar" id="revenueBar">
+    <span class="rb-label">今日營業額</span>
+    <span class="rb-amount" id="revAmount">$0</span>
+    <span class="rb-meta" id="revMeta">0杯·0筆</span>
+  </div>
+
+  <section class="records">
+    <h2>今日銷售紀錄（<span id="recCount">0</span> 筆）</h2>
+    <div id="recordsList"></div>
+    <p class="empty-note" id="noRecords">今天還沒有結帳紀錄</p>
+  </section>
+</div>
+
+<div class="overlay" id="checkoutScreen" hidden>
+  <div class="overlay-inner">
+    <div class="co-top">
+      <div class="cell"><div class="lb" style="color:var(--green)">應收</div><div class="amt green" id="coDue">$0</div></div>
+      <div class="cell"><div class="lb" style="color:var(--red)">找零</div><div class="amt red" id="coChange">$0</div></div>
+      <button class="btn-confirm" id="confirmBtn">確認結帳<small id="confirmSub"></small></button>
+    </div>
+    <div class="co-sub">
+      <span><span id="coCups">0杯</span> · <span class="cashrecv" id="coCashRecv">現金收 $0</span></span>
+      <button class="btn-cancel" id="cancelCheckoutBtn">取消 ×</button>
+    </div>
+    <div class="card" style="margin-top:4px"><div id="coLines"></div></div>
+    <div class="cashbox">
+      <div class="cb-label">收到現金</div>
+      <div class="cb-amount" id="cashDisplay">$0</div>
+      <input id="cashInput" type="number" inputmode="numeric" min="0" step="1" hidden>
+      <button class="cb-toggle" id="cashToggleBtn">用鍵盤輸入</button>
+    </div>
+    <div class="row-btns">
+      <button class="btn-half" id="exactBtn">剛好</button>
+      <button class="btn-half" id="clearCashBtn">清除</button>
+    </div>
+    <div class="quick-label">快捷加錢</div>
+    <div class="quick-row quick-add" id="quickAdd"></div>
+    <div class="quick-label">快捷減錢</div>
+    <div class="quick-row quick-sub" id="quickSub"></div>
+  </div>
+</div>
+
+<div class="overlay" id="doneScreen" hidden>
+  <div class="overlay-inner">
+    <div class="done-top"><button class="btn-next" id="nextOrderBtn">下一單</button></div>
+    <div class="done-trio">
+      <div class="cell"><div class="lb" style="color:var(--green)">合計</div><div class="amt green" id="doneTotal">$0</div></div>
+      <div class="cell"><div class="lb" style="color:var(--green)">現金收</div><div class="amt green" id="doneCash">$0</div></div>
+      <div class="cell"><div class="lb" style="color:var(--red)">找零</div><div class="amt red" id="doneChange">$0</div></div>
+    </div>
+    <div class="card"><div id="doneLines"></div></div>
+  </div>
+</div>
+
+<div class="overlay" id="editScreen" hidden>
+  <div class="overlay-inner">
+    <div class="edit-head"><h2>編輯菜單</h2><button class="btn-cancel" id="closeEditBtn">完成</button></div>
+    <div id="editRows"></div>
+    <button class="btn-add" id="addItemBtn">新增品項</button>
+  </div>
+</div>
+
+<div class="del-backdrop" id="deleteModal" hidden>
+  <div class="del-card" role="alertdialog" aria-modal="true">
+    <div class="del-title">刪除品項</div>
+    <p class="del-msg" id="delMsg"></p>
+    <div class="del-btns">
+      <button class="btn-del-cancel" id="delCancelBtn">取消</button>
+      <button class="btn-del-confirm" id="delConfirmBtn">確定刪除</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+var LS_KEY = "xindian_cashregister_v2";
+var NO_CUP_CATS = ["臭豆腐", "加料"]; // internal only: cup counting excludes these; no category UI anywhere
+
+function defaultMenu() {
+  return [
+    { id: "m01", name: "紅茶",     price: 30, cat: "茶類",   soldOut: false },
+    { id: "m02", name: "青茶",     price: 35, cat: "茶類",   soldOut: false },
+    { id: "m03", name: "冬瓜青茶", price: 30, cat: "茶類",   soldOut: false },
+    { id: "m04", name: "冬瓜茶",   price: 30, cat: "茶類",   soldOut: false },
+    { id: "m05", name: "海尼根",   price: 60, cat: "茶類",   soldOut: false },
+    { id: "m06", name: "水果茶",   price: 60, cat: "果茶類", soldOut: false },
+    { id: "m07", name: "鮮奶茶",   price: 60, cat: "鮮奶類", soldOut: false },
+    { id: "m08", name: "可可鮮奶", price: 60, cat: "鮮奶類", soldOut: false },
+    { id: "m09", name: "寒天檸檬", price: 60, cat: "果茶類", soldOut: false },
+    { id: "m10", name: "檸檬茶",   price: 50, cat: "果茶類", soldOut: false },
+    { id: "m11", name: "凍檸冬瓜", price: 50, cat: "果茶類", soldOut: false },
+    { id: "m12", name: "鮮奶茶",   price: 50, cat: "鮮奶類", soldOut: false },
+    { id: "m13", name: "臭豆腐",   price: 60, cat: "臭豆腐", soldOut: false },
+    { id: "m14", name: "臭豆腐",   price: 70, cat: "臭豆腐", soldOut: false },
+    { id: "m15", name: "臭豆腐",   price: 100, cat: "臭豆腐", soldOut: false }
+  ];
+}
+
+var state = { menu: defaultMenu(), sales: [] };
+try {
+  var raw = localStorage.getItem(LS_KEY);
+  if (raw) {
+    var parsed = JSON.parse(raw);
+    if (parsed && Array.isArray(parsed.menu) && Array.isArray(parsed.sales)) state = parsed;
+  }
+} catch (e) { /* corrupted storage: start empty */ }
+
+var order = [];      // [{id, qty}]
+var discount = 0;
+var cash = 0;
+var cashInputMode = false;
+
+function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {} }
+function $(id) { return document.getElementById(id); }
+function fmt(n) { return "$" + Number(n || 0).toLocaleString("en-US"); }
+function menuById(id) { for (var i = 0; i < state.menu.length; i++) if (state.menu[i].id === id) return state.menu[i]; return null; }
+function isCupItem(item) { return NO_CUP_CATS.indexOf(item.cat) === -1; }
+function todayStr(d) { return (d || new Date()).toDateString(); }
+function orderSubtotal() {
+  var s = 0;
+  order.forEach(function (l) { var it = menuById(l.id); if (it) s += it.price * l.qty; });
+  return s;
+}
+function orderCups() {
+  var c = 0;
+  order.forEach(function (l) { var it = menuById(l.id); if (it && isCupItem(it)) c += l.qty; });
+  return c;
+}
+function orderDue() { return Math.max(0, orderSubtotal() - discount); }
+
+function renderMenu() {
+  var grid = $("menuGrid");
+  grid.innerHTML = "";
+  state.menu.forEach(function (it) {
+    var line = null;
+    order.forEach(function (l) { if (l.id === it.id) line = l; });
+    var tile = document.createElement("div");
+    tile.className = "tile" + (it.soldOut ? " soldout" : "");
+    var html = '<div class="name"></div><div class="price"></div>';
+    tile.innerHTML = html;
+    tile.querySelector(".name").textContent = it.name;
+    tile.querySelector(".price").textContent = fmt(it.price);
+    if (line) {
+      var badge = document.createElement("div");
+      badge.className = "qty-badge";
+      badge.textContent = "×" + line.qty;
+      tile.appendChild(badge);
+    }
+    if (!it.soldOut) tile.onclick = function () { addToOrder(it.id); };
+    grid.appendChild(tile);
+  });
+}
+
+function addToOrder(id) {
+  var found = null;
+  order.forEach(function (l) { if (l.id === id) found = l; });
+  if (found) found.qty++;
+  else order.push({ id: id, qty: 1 });
+  renderAll();
+}
+
+function renderOrder() {
+  var card = $("orderCard");
+  if (!order.length) { card.hidden = true; return; }
+  card.hidden = false;
+  var box = $("orderLines");
+  box.innerHTML = "";
+  order.forEach(function (l) {
+    var it = menuById(l.id);
+    if (!it) return;
+    var row = document.createElement("div");
+    row.className = "order-line";
+    var nm = document.createElement("div");
+    nm.className = "nm";
+    nm.textContent = it.name;
+    var st = document.createElement("div");
+    st.className = "stepper";
+    var minus = document.createElement("button");
+    minus.textContent = "−";
+    minus.onclick = function () { changeQty(l.id, -1); };
+    var q = document.createElement("span");
+    q.textContent = l.qty;
+    var plus = document.createElement("button");
+    plus.textContent = "＋";
+    plus.onclick = function () { changeQty(l.id, 1); };
+    st.appendChild(minus); st.appendChild(q); st.appendChild(plus);
+    var pr = document.createElement("div");
+    pr.className = "pr";
+    pr.textContent = fmt(it.price) + " × " + l.qty + " = " + fmt(it.price * l.qty);
+    row.appendChild(nm); row.appendChild(st); row.appendChild(pr);
+    box.appendChild(row);
+  });
+  $("discAmount").textContent = fmt(discount);
+  $("orderTotal").textContent = fmt(orderDue());
+}
+
+function changeQty(id, d) {
+  for (var i = 0; i < order.length; i++) {
+    if (order[i].id === id) {
+      order[i].qty += d;
+      if (order[i].qty <= 0) order.splice(i, 1);
+      break;
+    }
+  }
+  if (discount > orderSubtotal()) discount = orderSubtotal();
+  renderAll();
+}
+
+function renderTotals() {
+  $("totalAmount").textContent = fmt(orderDue());
+  var cups = orderCups();
+  $("totalCups").textContent = order.length ? cups + "杯" : "";
+  $("checkoutBtn").disabled = !order.length;
+}
+
+function renderRevenue() {
+  var today = state.sales.filter(function (s) { return todayStr(new Date(s.ts)) === todayStr() && !s.voided; });
+  var rev = 0, cups = 0;
+  today.forEach(function (s) { rev += s.total; cups += s.cups; });
+  $("revAmount").textContent = fmt(rev);
+  $("revMeta").textContent = cups + "杯·" + today.length + "筆";
+  $("recCount").textContent = state.sales.filter(function (s) { return todayStr(new Date(s.ts)) === todayStr(); }).length;
+}
+
+function fillSaleLines(container, items) {
+  container.innerHTML = "";
+  items.forEach(function (l) {
+    var row = document.createElement("div");
+    row.className = "sale-line";
+    var nm = document.createElement("div"); nm.className = "nm"; nm.textContent = l.name;
+    var pr = document.createElement("span"); pr.className = "pr"; pr.textContent = fmt(l.price) + " × " + l.qty;
+    var sub = document.createElement("span"); sub.className = "sub"; sub.textContent = fmt(l.price * l.qty);
+    row.appendChild(nm); row.appendChild(pr); row.appendChild(sub);
+    container.appendChild(row);
+  });
+}
+
+function renderRecords() {
+  var list = $("recordsList");
+  list.innerHTML = "";
+  var today = state.sales.filter(function (s) { return todayStr(new Date(s.ts)) === todayStr(); });
+  today.sort(function (a, b) { return b.ts - a.ts; });
+  $("noRecords").style.display = today.length ? "none" : "block";
+  today.forEach(function (s) {
+    var card = document.createElement("div");
+    card.className = "card sale" + (s.voided ? " voided" : "");
+    var head = document.createElement("div");
+    head.className = "sale-head";
+    var time = document.createElement("span"); time.className = "time"; time.textContent = s.time;
+    var no = document.createElement("span"); no.className = "ordno"; no.innerHTML = '<span class="u">第</span>' + s.orderNo + '<span class="u">單</span>';
+    var meta = document.createElement("span"); meta.className = "meta"; meta.textContent = s.cups + "杯 " + fmt(s.total);
+    head.appendChild(time); head.appendChild(no); head.appendChild(meta);
+    if (s.voided) {
+      var tag = document.createElement("span"); tag.className = "void-tag"; tag.textContent = "已作廢";
+      head.appendChild(tag);
+    } else {
+      var vb = document.createElement("button"); vb.className = "btn-void"; vb.textContent = "作廢";
+      vb.onclick = function () { voidSale(s.id); };
+      head.appendChild(vb);
+    }
+    card.appendChild(head);
+    var lines = document.createElement("div");
+    fillSaleLines(lines, s.items);
+    card.appendChild(lines);
+    var sums = document.createElement("div");
+    sums.innerHTML = "";
+    var rows = [];
+    rows.push('<div class="sale-sum"><span>小計</span><span class="v">' + fmt(s.subtotal) + '</span></div>');
+    if (s.discount > 0) rows.push('<div class="sale-sum"><span>折扣</span><span class="v">−' + fmt(s.discount) + '</span></div>');
+    rows.push('<div class="sale-sum big"><span>合計</span><span class="v">' + fmt(s.total) + '</span></div>');
+    rows.push('<div class="sale-sum"><span>現金收款</span><span class="v green">' + fmt(s.received) + '</span></div>');
+    rows.push('<div class="sale-sum"><span>找零</span><span class="v red">' + fmt(s.change) + '</span></div>');
+    sums.innerHTML = rows.join("");
+    card.appendChild(sums);
+    list.appendChild(card);
+  });
+}
+
+function voidSale(id) {
+  for (var i = 0; i < state.sales.length; i++) {
+    if (state.sales[i].id === id) { state.sales[i].voided = true; break; }
+  }
+  save();
+  renderRevenue();
+  renderRecords();
+}
+
+function renderAll() { renderMenu(); renderOrder(); renderTotals(); renderRevenue(); renderRecords(); }
+
+/* ---------- checkout ---------- */
+function openCheckout() {
+  if (!order.length) return;
+  cash = 0;
+  setCashInputMode(false);
+  $("checkoutScreen").hidden = false;
+  buildCheckoutLines();
+  updateCheckout();
+}
+function buildCheckoutLines() {
+  var box = $("coLines");
+  box.innerHTML = "";
+  order.forEach(function (l) {
+    var it = menuById(l.id);
+    if (!it) return;
+    var row = document.createElement("div");
+    row.className = "sale-line";
+    var nm = document.createElement("div"); nm.className = "nm"; nm.textContent = it.name;
+    var pr = document.createElement("span"); pr.className = "pr"; pr.textContent = fmt(it.price) + " × " + l.qty;
+    var sub = document.createElement("span"); sub.className = "sub"; sub.textContent = fmt(it.price * l.qty);
+    row.appendChild(nm); row.appendChild(pr); row.appendChild(sub);
+    box.appendChild(row);
+  });
+  var sums = document.createElement("div");
+  var rows = ['<div class="sale-sum"><span>小計</span><span class="v">' + fmt(orderSubtotal()) + '</span></div>'];
+  if (discount > 0) rows.push('<div class="sale-sum"><span>折扣</span><span class="v">−' + fmt(discount) + '</span></div>');
+  rows.push('<div class="sale-sum big"><span>合計</span><span class="v">' + fmt(orderDue()) + '</span></div>');
+  sums.innerHTML = rows.join("");
+  box.appendChild(sums);
+}
+function updateCheckout() {
+  var due = orderDue();
+  var change = Math.max(0, cash - due);
+  $("coDue").textContent = fmt(due);
+  $("coChange").textContent = fmt(change);
+  $("coCups").textContent = orderCups() + "杯";
+  $("coCashRecv").textContent = "現金收 " + fmt(cash);
+  var btn = $("confirmBtn");
+  if (cash >= due) {
+    btn.disabled = false;
+    btn.innerHTML = '確認結帳<small>' + fmt(due) + '</small>';
+  } else {
+    btn.disabled = true;
+    btn.innerHTML = '確認結帳<small>還差 ' + fmt(due - cash) + '</small>';
+  }
+  if (cashInputMode) {
+    var inp = $("cashInput");
+    if (document.activeElement !== inp) inp.value = cash;
+  } else {
+    $("cashDisplay").textContent = fmt(cash);
+  }
+}
+function setCashInputMode(on) {
+  cashInputMode = on;
+  $("cashInput").hidden = !on;
+  $("cashDisplay").hidden = on;
+  $("cashToggleBtn").textContent = on ? "收起鍵盤" : "用鍵盤輸入";
+  if (on) {
+    var inp = $("cashInput");
+    inp.value = cash;
+    inp.focus();
+  } else {
+    if (document.activeElement === $("cashInput")) $("cashInput").blur();
+  }
+  updateCheckout();
+}
+function quickAdd(n) { cash = Math.max(0, cash + n); updateCheckout(); }
+
+function confirmCheckout() {
+  var due = orderDue();
+  if (cash < due || !order.length) return;
+  var now = new Date();
+  var hh = String(now.getHours()).padStart(2, "0");
+  var mm = String(now.getMinutes()).padStart(2, "0");
+  var items = [];
+  order.forEach(function (l) {
+    var it = menuById(l.id);
+    if (it) items.push({ name: it.name, cat: it.cat, price: it.price, qty: l.qty });
+  });
+  var todayCount = state.sales.filter(function (s) { return todayStr(new Date(s.ts)) === todayStr(); }).length;
+  var sale = {
+    id: "s" + now.getTime(),
+    ts: now.getTime(),
+    time: hh + ":" + mm,
+    orderNo: todayCount + 1,
+    items: items,
+    subtotal: orderSubtotal(),
+    discount: discount,
+    total: due,
+    cups: orderCups(),
+    received: cash,
+    change: cash - due,
+    voided: false
+  };
+  state.sales.push(sale);
+  save();
+  order = [];
+  discount = 0;
+  cash = 0;
+  $("checkoutScreen").hidden = true;
+  $("doneTotal").textContent = fmt(sale.total);
+  $("doneCash").textContent = fmt(sale.received);
+  $("doneChange").textContent = fmt(sale.change);
+  var dl = $("doneLines");
+  fillSaleLines(dl, sale.items);
+  var sums = document.createElement("div");
+  var rows = ['<div class="sale-sum"><span>小計</span><span class="v">' + fmt(sale.subtotal) + '</span></div>'];
+  if (sale.discount > 0) rows.push('<div class="sale-sum"><span>折扣</span><span class="v">−' + fmt(sale.discount) + '</span></div>');
+  rows.push('<div class="sale-sum big"><span>合計</span><span class="v">' + fmt(sale.total) + '</span></div>');
+  sums.innerHTML = rows.join("");
+  dl.appendChild(sums);
+  $("doneScreen").hidden = false;
+  renderAll();
+}
+
+/* ---------- edit menu ---------- */
+function openEdit() { renderEditRows(); $("editScreen").hidden = false; }
+function renderEditRows() {
+  var box = $("editRows");
+  box.innerHTML = "";
+  state.menu.forEach(function (it) {
+    var row = document.createElement("div");
+    row.className = "edit-row";
+    var top = document.createElement("div");
+    top.className = "er-top";
+    var nameIn = document.createElement("input");
+    nameIn.type = "text"; nameIn.value = it.name;
+    nameIn.onchange = function () { it.name = nameIn.value.trim() || it.name; save(); renderMenu(); };
+    var priceIn = document.createElement("input");
+    priceIn.type = "number"; priceIn.min = "0"; priceIn.value = it.price;
+    priceIn.onchange = function () { var v = parseInt(priceIn.value, 10); if (!isNaN(v) && v >= 0) it.price = v; save(); renderMenu(); renderOrder(); renderTotals(); };
+    top.appendChild(nameIn); top.appendChild(priceIn);
+    var bot = document.createElement("div");
+    bot.className = "er-bot";
+    var lab = document.createElement("label");
+    var cb = document.createElement("input");
+    cb.type = "checkbox"; cb.checked = !!it.soldOut;
+    cb.onchange = function () { it.soldOut = cb.checked; save(); renderMenu(); };
+    lab.appendChild(cb);
+    lab.appendChild(document.createTextNode("售完"));
+    var del = document.createElement("button");
+    del.className = "btn-del"; del.textContent = "刪除";
+    del.onclick = function () { openDeleteModal(it.id); };
+    bot.appendChild(lab); bot.appendChild(del);
+    row.appendChild(top); row.appendChild(bot);
+    box.appendChild(row);
+  });
+}
+
+/* ---------- delete confirmation ---------- */
+var deletePendingId = null;
+var deleteModalOpen = false;
+function openDeleteModal(id) {
+  var it = menuById(id);
+  if (!it) return;
+  if (deleteModalOpen) { // already showing: just retarget it, don't push another history entry
+    deletePendingId = id;
+    $("delMsg").textContent = "確定要刪除「" + it.name + " " + fmt(it.price) + "」嗎？";
+    return;
+  }
+  deletePendingId = id;
+  $("delMsg").textContent = "確定要刪除「" + it.name + " " + fmt(it.price) + "」嗎？";
+  $("deleteModal").hidden = false;
+  deleteModalOpen = true;
+  // push a history entry so the phone back button closes the dialog (via popstate) instead of leaving the screen
+  if (typeof history !== "undefined" && history.pushState) {
+    try { history.pushState({ deleteModal: true }, ""); } catch (e) {}
+  }
+}
+function closeDeleteModal() {
+  if (!deleteModalOpen) return;
+  deleteModalOpen = false;
+  deletePendingId = null;
+  $("deleteModal").hidden = true;
+}
+function dismissDeleteModal() {
+  if (!deleteModalOpen) return;
+  // consume the pushed history entry; the popstate handler closes the dialog
+  if (typeof history !== "undefined" && history.back) {
+    try { history.back(); return; } catch (e) {}
+  }
+  closeDeleteModal();
+}
+function confirmDeleteItem() {
+  if (!deleteModalOpen || !deletePendingId) return;
+  var id = deletePendingId;
+  if (typeof history !== "undefined" && history.back) {
+    try { history.back(); } catch (e) {}
+  }
+  state.menu = state.menu.filter(function (m) { return m.id !== id; });
+  order = order.filter(function (l) { return l.id !== id; });
+  save();
+  renderEditRows();
+  renderAll();
+  closeDeleteModal();
+}
+if (typeof window !== "undefined" && window.addEventListener) {
+  window.addEventListener("popstate", function () { closeDeleteModal(); });
+}
+
+/* ---------- wire up ---------- */
+$("checkoutBtn").onclick = openCheckout;
+$("cancelCheckoutBtn").onclick = function () { $("checkoutScreen").hidden = true; };
+$("confirmBtn").onclick = confirmCheckout;
+$("exactBtn").onclick = function () { cash = orderDue(); updateCheckout(); };
+$("clearCashBtn").onclick = function () { cash = 0; updateCheckout(); };
+$("cashToggleBtn").onclick = function () { setCashInputMode(!cashInputMode); };
+$("cashInput").addEventListener("input", function () {
+  var v = parseInt($("cashInput").value, 10);
+  cash = isNaN(v) ? 0 : Math.max(0, v);
+  updateCheckout();
+});
+[10, 50, 100, 500, 1000].forEach(function (n) {
+  var b = document.createElement("button");
+  b.textContent = "+" + n;
+  b.onclick = function () { quickAdd(n); };
+  $("quickAdd").appendChild(b);
+  var m = document.createElement("button");
+  m.textContent = "−" + n;
+  m.onclick = function () { quickAdd(-n); };
+  $("quickSub").appendChild(m);
+});
+$("clearOrderBtn").onclick = function () { order = []; discount = 0; renderAll(); };
+$("discMinus").onclick = function () { discount = Math.max(0, discount - 10); renderOrder(); renderTotals(); };
+$("discPlus").onclick = function () { discount = Math.min(orderSubtotal(), discount + 10); renderOrder(); renderTotals(); };
+$("nextOrderBtn").onclick = function () { $("doneScreen").hidden = true; };
+$("editMenuBtn").onclick = openEdit;
+$("closeEditBtn").onclick = function () { $("editScreen").hidden = true; renderAll(); };
+$("delCancelBtn").onclick = dismissDeleteModal;
+$("delConfirmBtn").onclick = confirmDeleteItem;
+$("deleteModal").hidden = true; // start hidden even if the markup attribute is stripped
+$("deleteModal").onclick = function (ev) { if (ev && ev.target === $("deleteModal")) dismissDeleteModal(); };
+$("addItemBtn").onclick = function () {
+  var id = "m" + Date.now();
+  state.menu.push({ id: id, name: "新品項", price: 30, cat: "", soldOut: false });
+  save();
+  renderEditRows();
+  renderMenu();
+};
+
+renderAll();
+</script>
+</body>
+</html>
