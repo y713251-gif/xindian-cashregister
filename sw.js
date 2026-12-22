@@ -1,5 +1,5 @@
 /* 新店收銀機離線快取：第一次連網打開後，沒網路也能用 */
-var CACHE = "xindian-cashregister-v2";
+var CACHE = "xindian-cashregister-v3";
 var PRECACHE = ["./", "./index.html", "./app/assets/index.html"];
 
 self.addEventListener("install", function (e) {

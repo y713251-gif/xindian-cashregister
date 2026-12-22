@@ -428,6 +428,9 @@ check("tap 今日 again collapses", $("todaySection", doc).querySelectorAll(".re
 
 // ---- Test 6: checkout sheet — blue big text, bills, 剛好/+10/清除, discount button ----
 sb.openSheet();
+check("sheet order: 收到現金在應收上面",
+  $("sheetRoot", doc).innerHTML.indexOf("receivedDisplay") !== -1 &&
+  $("sheetRoot", doc).innerHTML.indexOf("receivedDisplay") < $("sheetRoot", doc).innerHTML.indexOf("dueAmount"));
 check("sheet open: 應收 $60", $("dueAmount", doc).textContent === "$60", $("dueAmount", doc).textContent);
 check("sheet shows items line 紅茶×2", $("sheetRoot", doc).textContent.includes("紅茶×2"));
 check("sheet has 加折扣 button", !!$("sheetRoot", doc).querySelector("#addDiscountBtn"));
