@@ -38,12 +38,12 @@
   .toprow{display:flex;align-items:center;gap:8px;padding-top:10px;padding-bottom:10px}
   .totalbox{display:flex;align-items:baseline;gap:8px;flex:1;min-width:0}
   .total-label{font-size:14px;font-weight:700;color:var(--blue)}
-  .total-amount{font-size:44px;font-weight:900;line-height:1;white-space:nowrap;color:var(--blue)}
+  .total-amount{font-size:52px;font-weight:900;line-height:1;white-space:nowrap;color:var(--blue)}
   .total-count{font-size:14px;font-weight:700;color:var(--blue);white-space:nowrap}
   .total-count .num{font-weight:900}
   .btn-edit{flex-shrink:0;white-space:nowrap;padding:8px;font-size:14px;font-weight:600;color:var(--blue)}
   .btn-edit.on{background:var(--accent);color:var(--on-accent);border-radius:999px;padding:8px 12px}
-  .btn-checkout{flex-shrink:0;white-space:nowrap;background:var(--accent);color:var(--on-accent);border-radius:16px;padding:18px 30px;font-size:24px;font-weight:800}
+  .btn-checkout{flex-shrink:0;white-space:nowrap;background:var(--accent);color:var(--on-accent);border-radius:16px;padding:18px 30px;font-size:24px;font-weight:800;min-width:108px;text-align:center}
   .btn-checkout:disabled{opacity:.4}
   .cartline{display:flex;align-items:center;gap:8px;border-top:1px solid var(--border);padding:6px 0;font-size:14px}
   .cartline p{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;color:var(--blue)}
@@ -169,12 +169,12 @@
   .sheet-backdrop{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-start;justify-content:center;background:rgba(0,0,0,.5)}
   .sheet{display:flex;flex-direction:column;width:100%;max-width:448px;max-height:100dvh;overflow-y:auto;background:var(--surface);border-radius:0 0 24px 24px;padding:0 20px calc(var(--safe-bottom) + 24px);padding-top:env(safe-area-inset-top,0px);box-shadow:0 20px 40px rgba(16,35,59,.3)}
   .sheet-body{padding-top:16px}
-  .sheet-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:start;gap:8px;margin-top:16px}
+  .sheet-head{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:start;gap:8px;margin-top:16px}
   .due-label{font-size:24px;font-weight:700;color:var(--blue)}
   .due-amount{font-size:36px;font-weight:800;line-height:1.25;white-space:nowrap;color:var(--blue)}
-  .change-box{min-width:0;text-align:right}
-  .change-label{font-size:32px;font-weight:700;color:var(--change)}
-  .change-amount{font-size:36px;font-weight:800;line-height:1.25;white-space:nowrap;color:var(--change)}
+  .sheet-change{text-align:right}
+  .sheet-change-label{font-size:28px;font-weight:700;line-height:1.25;color:var(--change)}
+  .sheet-change-amount{font-size:32px;font-weight:800;line-height:1.25;white-space:nowrap;color:var(--change)}
   .sheet-close{width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:999px;font-size:24px;line-height:1;color:var(--blue)}
   .sheet-items{margin-top:8px;display:flex;align-items:flex-start;gap:8px}
   .sheet-items p{flex:1;min-width:0;font-size:20px;font-weight:700;line-height:1.4;color:var(--blue);overflow-wrap:break-word}
@@ -206,14 +206,16 @@
 
   /* 結帳完成 */
   .done{padding-top:20px;text-align:center}
-  .done-change-row{margin-top:16px;display:flex;align-items:baseline;justify-content:center;gap:12px}
+  .done-change-row{margin-top:10px;display:flex;align-items:baseline;justify-content:center;text-align:center;gap:12px}
   .done-change-label{font-size:36px;font-weight:700;color:var(--change)}
-  .done-change{font-size:60px;font-weight:800;line-height:1.25;color:var(--change)}
-  .done-sums{margin-top:12px;font-size:32px;font-weight:700;line-height:1.25;white-space:nowrap;color:var(--blue)}
+  .done-change{font-size:42px;font-weight:800;line-height:1.25;color:var(--change)}
+  .done-sums{margin-top:12px;text-align:center;font-size:32px;font-weight:700;line-height:1.25;white-space:nowrap;color:var(--blue)}
   .done-sums .num{font-size:42px}
   .done-sums.has-discount{font-size:24px}
   .done-sums.has-discount .num{font-size:32px}
-  .done-sums .total{color:var(--cash-ink)}
+  .done-sums.second{margin-top:10px}
+  .done-sums .received{color:var(--cash-ink)}
+  .done-sums .total{color:var(--blue)}
   .done-items{margin-top:8px;font-size:20px;font-weight:600;line-height:1.4;color:var(--blue);overflow-wrap:break-word}
   .done-items .it{white-space:nowrap}
 
@@ -237,10 +239,9 @@
       <div class="totalbox">
         <span class="total-label">點</span>
         <span class="total-amount mono" id="totalAmount">0</span>
-        <span class="total-count" id="totalCount" hidden></span>
       </div>
       <button type="button" class="btn-edit" id="editBtn" aria-pressed="false" aria-label="編輯菜單">編</button>
-      <button type="button" class="btn-checkout" id="checkoutBtn" aria-label="收款結帳" disabled>收款</button>
+      <button type="button" class="btn-checkout" id="checkoutBtn" aria-label="收款結帳" disabled>好</button>
     </div>
     <div class="cartline" id="cartLine" hidden>
       <p id="cartSummary"></p>
@@ -267,9 +268,9 @@
 
 <script>
 "use strict";
-/* 新店收銀機 1.6：單一網頁、只收現金，版面照 v14 離線網頁版 v4 複本 v15 移植。
+/* 新店收銀機 1.8：單一網頁、只收現金，版面照 v14 離線網頁版 v4 複本 v38 移植。
    菜單與銷售紀錄存在瀏覽器 localStorage（key xindian_cashregister_v3），關掉重開還在；
-   另外可匯出備份檔、匯入還原。從 1.5 升級會保留舊菜單與銷售紀錄。 */
+   另外可匯出備份檔、匯入還原。從 1.7 升級會保留舊菜單與銷售紀錄。 */
 
 var STORAGE_KEY = "xindian_cashregister_v3";
 var CATEGORIES = ["茶類", "奶茶類", "鮮奶類", "果茶類", "臭豆腐", "加料"];
@@ -511,10 +512,10 @@ function orderSummary() {
   return cartLines().map(function (l) { return l.item.name + "×" + l.qty; }).join("、");
 }
 /* 品項一行：品項多會換行，每一項不斷字 */
-function itemsLineHTML(lines) {
+function itemsLineHTML(lines, sep, joiner) {
   return lines.map(function (l) {
-    return '<span class="it">' + esc(l.name) + "×" + l.qty + "</span>";
-  }).join("、");
+    return '<span class="it">' + esc(l.name) + (sep === undefined ? "×" : sep) + l.qty + "</span>";
+  }).join(joiner === undefined ? "、" : joiner);
 }
 function received() { return Math.floor(Number(receivedText) || 0); }
 function change() { return received() - total(); }
@@ -566,11 +567,7 @@ function renderToast() {
 
 /* ---- 上方合計 ---- */
 function renderHeader() {
-  $("totalAmount").textContent = money(total());
-  var count = itemCount();
-  var countEl = $("totalCount");
-  countEl.hidden = count === 0;
-  countEl.innerHTML = '<span class="num mono">' + count + "</span> 份";
+  $("totalAmount").textContent = Number(total());
   var editBtn = $("editBtn");
   editBtn.textContent = managing ? "完成" : "編";
   editBtn.className = "btn-edit" + (managing ? " on" : "");
@@ -1008,8 +1005,8 @@ function updateSheetAmounts() {
   var t = total();
   var ch = change();
   $("dueAmount").textContent = money(t);
-  $("changeLabel").textContent = ch >= 0 ? "找" : "還差";
-  $("changeAmount").textContent = money(receivedText === "" ? 0 : Math.abs(ch));
+  var sheetChange = $("sheetChangeAmount");
+  if (sheetChange) sheetChange.textContent = Math.max(0, ch);
   document.querySelectorAll("[data-bill]").forEach(function (btn) {
     btn.className = "mono" + (received() === Number(btn.getAttribute("data-bill")) ? " on" : "");
   });
@@ -1028,19 +1025,21 @@ function renderSheet() {
     var r = done.result;
     html += '<div class="done">' +
       '<p class="done-sums' + (r.discount > 0 ? " has-discount" : "") + '">' +
-      '<span class="total">點 <span class="num mono">' + money(r.total) + '</span></span> 收 <span class="num mono">' + money(r.received) + "</span>" +
+      '<span class="received">+收 <span class="num mono">' + Number(r.received || 0) + "</span></span></p>" +
+      '<p class="done-sums second' + (r.discount > 0 ? " has-discount" : "") + '">' +
+      '<span class="total">-點 <span class="num mono">' + Number(r.total || 0) + "</span></span>" +
       (r.discount > 0 ? ' · 折扣 −<span class="num mono">' + money(r.discount) + "</span>" : "") + "</p>" +
-      '<div class="done-change-row"><span class="done-change-label">找</span>' +
+      '<div class="done-change-row"><span class="done-change-label">=找</span>' +
       '<p class="done-change mono">' + money(r.change) + "</p></div>" +
-      '<p class="done-items">' + itemsLineHTML(done.lines) + "</p>" +
+      '<p class="done-items">' + itemsLineHTML(done.lines, "", " ") + "</p>" +
       '<button type="button" class="btn-confirm" id="nextOrderBtn">下一單</button></div>';
   } else {
     var lines = cartLines().map(function (l) { return { name: l.item.name, qty: l.qty }; });
-    /* 收標籤、鍵／收切換、數字框整塊在結帳 sheet 最上方，點／找在它下面；
+    /* 收標籤、鍵／收切換、數字框整塊在結帳 sheet 最上方，點在它下面；
        面額鈕、剛好／加 10／清除留在品項行下面，不跟著搬上去 */
     html += '<div class="sheet-body">' +
       '<div><div class="received-head">' +
-      '<label for="' + (keyboardEnabled ? "receivedInput" : "receivedDisplay") + '">收</label>' +
+      '<label for="' + (keyboardEnabled ? "receivedInput" : "receivedDisplay") + '">+收</label>' +
       '<button type="button" class="btn-keyboard" id="keyboardBtn" aria-pressed="' + (keyboardEnabled ? "true" : "false") + '">' +
       (keyboardEnabled ? "收" : "鍵") + "</button></div>";
     if (keyboardEnabled) {
@@ -1051,11 +1050,11 @@ function renderSheet() {
     }
     html += '</div>' +
       '<div class="sheet-head" aria-live="polite"><div>' +
-      '<p class="due-label">點</p><p class="due-amount mono" id="dueAmount">' + money(total()) + "</p></div>" +
-      '<div class="change-box"><p class="change-label" id="changeLabel">找</p>' +
-      '<p class="change-amount mono" id="changeAmount">0</p></div>' +
+      '<p class="due-label">-點</p><p class="due-amount mono" id="dueAmount">' + money(total()) + "</p></div>" +
+      '<div class="sheet-change"><p class="sheet-change-label">=找</p>' +
+      '<p class="sheet-change-amount mono" id="sheetChangeAmount">' + Math.max(0, change()) + "</p></div>" +
       '<button type="button" class="sheet-close" id="sheetCloseBtn" aria-label="取消結帳">×</button></div>' +
-      '<div class="sheet-items"><p>' + itemsLineHTML(lines) + "</p>" +
+      '<div class="sheet-items"><p>' + itemsLineHTML(lines, "", " ") + "</p>" +
       ((showDiscount || discount() > 0) ? "" :
         '<button type="button" class="btn-discount" id="addDiscountBtn">折扣</button>') + "</div>";
     if (showDiscount || discount() > 0) {
