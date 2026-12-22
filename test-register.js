@@ -4,6 +4,19 @@
 // edit menu, persistence, v1.3 upgrade compat, v14 blue unification, export/import,
 // v27 port (one-char labels, no $, green cash box, 鍵/收, done screen, 合/編,
 // font-black + bigger numbers, bigger records).
+// v2.2 port of the 點收找 v87 copy (voice MIME fix: pre-recorded MP3 data URIs
+// are data:audio/mpeg, NOT data:application/octet-stream — Chrome/WebView refuses
+// octet-stream audio data URIs and plays nothing, silently; sw.js cache v11;
+// SPEECH_RATE 1.5; confirm button is 好; done second row label is just -;
+// themes: --ink text, --cash-ink #bfff00, --change #ff2e8f; STORAGE_KEY v3;
+// repeat-speech buttons on sheet + done screen).
+// v2.3 port: native Android TTS bridge (AndroidTTS) for custom items with no
+// pre-recorded audio — WebView has no usable speechSynthesis; sw.js cache v12;
+// versionCode 14, versionName 2.3; STORAGE_KEY still v3.
+// v2.4 port of the 點收找 v88 copy: checkout-sheet items row is a speak button
+// (sheetItemsBtn, speakItemsQty shared with the done screen); the v2.2 MIME fix
+// (data:audio/mpeg, 0 octet-stream) and the v2.3 AndroidTTS bridge are kept
+// verbatim; sw.js cache v13; versionCode 15, versionName 2.4.
 // v2.0 port of the 點收找 v49 copy (discount removed; main total 100px right-aligned,
 // no 點 label; 好 button 110x110 font 70px; sheet numbers 64px, =找 label 24px;
 // done sums numbers 110px, rows 2px gaps (first 12px); confirm 50px blue,
@@ -23,7 +36,9 @@ const vm = require("vm");
 const html = fs.readFileSync(path.join(__dirname, "app", "assets", "index.html"), "utf8");
 const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
 if (!scripts.length) { console.error("NO SCRIPT"); process.exit(1); }
-const code = scripts[0][1];
+// v87: first <script> is a theme preload; the register logic is the script with STORAGE_KEY.
+const mainScript = scripts.find((s) => s[1].includes("STORAGE_KEY")) || scripts[scripts.length - 1];
+const code = mainScript[1];
 
 // ---------- tiny HTML parser + DOM stub ----------
 const VOID_TAGS = { area: 1, base: 1, br: 1, col: 1, embed: 1, hr: 1, img: 1, input: 1, link: 1, meta: 1, source: 1, track: 1, wbr: 1 };
@@ -128,6 +143,11 @@ class El {
     this.disabled = false;
     this.selected = false;
     this.files = [];
+    this.paused = true;
+    this.playbackRate = 1;
+    this.currentTime = 0;
+    this.duration = 0;
+    this.onended = null;
     this._classes = new Set();
     this.onclick = null;
     this.onchange = null;
@@ -212,6 +232,13 @@ class El {
     if (this.onclick) this.onclick.call(this, { target: this });
     (this.listeners.click || []).forEach((f) => f.call(this, { target: this }));
   }
+  play() { this.paused = false; return Promise.resolve(); }
+  pause() { this.paused = true; }
+  closest(sel) {
+    let el = this;
+    while (el) { if (el.tagName !== "#text" && matches(el, sel)) return el; el = el.parent; }
+    return null;
+  }
   focus() { if (this.ownerDoc) this.ownerDoc.activeElement = this; }
   blur() { if (this.ownerDoc && this.ownerDoc.activeElement === this) this.ownerDoc.activeElement = null; }
   querySelectorAll(sel) {
@@ -255,6 +282,8 @@ function makeDocument() {
     querySelector(sel) { return doc.body.querySelector(sel); },
   };
   doc.body = new El("body", doc);
+  doc.documentElement = new El("html", doc);
+  doc.documentElement.setAttribute("data-theme", "light");
   return doc;
 }
 
@@ -291,9 +320,21 @@ function loadFresh(store) {
     console,
     localStorage: store,
     document: doc,
-    window: { addEventListener() {} },
+    window: {
+      addEventListener() {},
+      speechSynthesis: {
+        getVoices() { return []; },
+        cancel() {},
+        speak() {},
+        addEventListener() {},
+        speaking: false,
+        pending: false,
+      },
+      SpeechSynthesisUtterance: function () { this.lang = ""; this.rate = 1; this.pitch = 1; },
+    },
     navigator: { vibrate() {} },
     setTimeout(fn, ms) { const t = { fn, ms, id: timers.length + 1 }; timers.push(t); return t.id; },
+    setInterval() { return 0; },
     clearTimeout(id) {
       const i = timers.findIndex((t) => t.id === id);
       if (i >= 0) timers.splice(i, 1);
@@ -395,7 +436,7 @@ check("no average shown", !html.includes("平均"));
 // ---- Test 2: v14 structure — single column, sticky total bar, no yellow header/revenue bar ----
 const styleText = html.match(/<style>([\s\S]*?)<\/style>/)[1];
 check("sticky topbar", /\.topbar\{position:sticky;top:0/.test(styleText));
-check("topbar is white surface, not yellow", /\.topbar\{[^}]*background:var\(--surface\)/.test(styleText));
+check("topbar uses theme background var(--bg)", /\.topbar\{[^}]*background:var\(--bg\)/.test(styleText));
 check("main is single flex column", /main\.wrap\{display:flex;flex-direction:column/.test(styleText));
 check("menu grid 3 cols mobile", /\.grid\{display:grid;grid-template-columns:repeat\(3,1fr\)/.test(styleText));
 check("menu grid 5 cols desktop", /@media\(min-width:640px\)\{\.grid\{grid-template-columns:repeat\(5,1fr\)/.test(styleText));
@@ -452,7 +493,7 @@ check("sheet has no 折扣 button (removed)", !$("sheetRoot", doc).querySelector
 check("sheet keyboard toggle shows 鍵", $("keyboardBtn", doc).textContent === "鍵");
 check("sheet has 4 bill buttons", $("sheetRoot", doc).querySelectorAll("[data-bill]").length === 4);
 check("confirm disabled when received 0", $("confirmBtn", doc).disabled === true);
-check("confirm shows 還差 60", $("confirmBtn", doc).textContent === "還差 60", $("confirmBtn", doc).textContent);
+check("confirm shows 好 (disabled when short, no 還差 text)", $("confirmBtn", doc).textContent === "好", $("confirmBtn", doc).textContent);
 sb.tapBill(100);
 check("tap 100: received $100", sb.received() === 100);
 check("change $40 after 100", sb.change() === 40);
@@ -485,7 +526,7 @@ check("done change 40", $("sheetRoot", doc).querySelector(".done-change").textCo
 check("done sums: first row +收 100, second row -點 60, no 合計/收到 words, no dot", (() => {
   const rows = $("sheetRoot", doc).querySelectorAll(".done-sums");
   const t1 = rows[0].textContent, t2 = rows[1].textContent;
-  return rows.length === 2 && /\+收\s*100/.test(t1) && /-點\s*60/.test(t2) &&
+  return rows.length === 2 && /\+收\s*100/.test(t1) && /-\s*60/.test(t2) && !t2.includes("點") &&
     !t1.includes("合計") && !t1.includes("收到") && !t2.includes("合計") && !t2.includes("收到") &&
     t1.indexOf("·") === -1;
 })());
@@ -700,21 +741,21 @@ sb = ctx.sb; doc = ctx.doc;
 check("corrupted v3 JSON falls back to seed menu", sb.liveMenu().length === 15 && sb.state.sales.length === 0);
 
 // ---- Test 15: v14 blue unification (all blue text is #005bd6) ----
-check("CSS --blue is #005bd6", /--blue:#005bd6/.test(styleText));
-check("main total is blue", /\.total-amount\{[^}]*color:var\(--blue\)/.test(styleText));
+check("CSS --cash-ink is OKX lime #bfff00, --change is pink #ff2e8f", /--cash-ink:#bfff00/.test(styleText) && /--change:#ff2e8f/.test(styleText));
+check("main total uses theme ink", /\.total-amount\{[^}]*color:var\(--ink\)/.test(styleText));
 check("main total is NOT green", !/\.total-amount\{[^}]*var\(--cash-ink\)/.test(styleText));
-check("tile name/price blue", /\.tile\{[^}]*color:var\(--blue\)/.test(styleText));
-check("today row blue", /\.today-amount\{[^}]*color:var\(--blue\)/.test(styleText));
-check("sheet due amount blue", /\.due-amount\{[^}]*color:var\(--blue\)/.test(styleText));
-check("sheet items line blue", /\.sheet-items p\{[^}]*color:var\(--blue\)/.test(styleText));
+check("tile name/price use theme ink", /\.tile\{[^}]*color:var\(--ink\)/.test(styleText));
+check("today row uses theme ink", /\.today-amount\{[^}]*color:var\(--ink\)/.test(styleText));
+check("sheet due amount uses theme ink", /\.due-amount\{[^}]*color:var\(--ink\)/.test(styleText));
+check("sheet items line uses theme ink", /\.sheet-items-btn\{[^}]*color:var\(--ink\)/.test(styleText));
 check("received display + input green (cash-ink, not blue)", /\.received-display\{[^}]*color:var\(--cash-ink\)/.test(styleText) &&
   /\.received-input\{[^}]*color:var\(--cash-ink\)/.test(styleText));
-check("done sums: +收 green, -點 blue", /\.done-sums\{[^}]*color:var\(--blue\)/.test(styleText) &&
+check("done sums: +收 green, - row theme ink", /\.done-sums\{[^}]*color:var\(--ink\)/.test(styleText) &&
   /\.done-sums \.received\{color:var\(--cash-ink\)\}/.test(styleText) &&
-  /\.done-sums \.total\{color:var\(--blue\)\}/.test(styleText));
+  /\.done-sums \.total\{color:var\(--ink\)\}/.test(styleText));
 check("change is red", /\.sheet-change-amount\{[^}]*color:var\(--change\)/.test(styleText) &&
   /\.done-change\{[^}]*color:var\(--change\)/.test(styleText));
-check("records rows blue", /\.sale\{[^}]*color:var\(--blue\)/.test(styleText));
+check("records rows use theme ink", /\.sale\{[^}]*color:var\(--ink\)/.test(styleText));
 check("no dark navy --ink #14264d left", !styleText.includes("#14264d"));
 check("fixed light theme, no dark media query", !styleText.includes("prefers-color-scheme: dark"));
 
@@ -763,7 +804,7 @@ check("keyboard button toggles to input mode", $("sheetRoot", doc).innerHTML.inc
 setInput($("receivedInput", doc), "50");
 check("keyboard input $50: still short", sb.received() === 50 && sb.change() === -10);
 check("confirm disabled when short", $("confirmBtn", doc).disabled === true);
-check("confirm shows 還差 10", $("confirmBtn", doc).textContent.includes("還差"));
+check("confirm shows 好 and is disabled when short", $("confirmBtn", doc).textContent === "好" && $("confirmBtn", doc).disabled === true);
 check("sheet =找 shows 0 when short", $("sheetRoot", doc).querySelector(".sheet-change-label").textContent === "=找" &&
   $("sheetChangeAmount", doc).textContent === "0");
 setInput($("receivedInput", doc), "100");
@@ -778,7 +819,7 @@ check("× closes sheet without sale", sb.state.sales.length === 0 && $("sheetRoo
 // ---- Test 18: v27 port — one-char labels, no $, green cash box, 鍵/收, done screen, 合/編, bold+big numbers, bigger records ----
 check("money() has no $: 1234 -> 1,234, 0 -> 0", sb.money(1234) === "1,234" && sb.money(0) === "0", sb.money(1234));
 check("no currency $ in index.html", !/\$\d/.test(html) && !html.includes('"$"'));
-check("sw.js cache is v8", fs.readFileSync(path.join(__dirname, "sw.js"), "utf8").includes("xindian-cashregister-v8"));
+check("sw.js cache is v13", fs.readFileSync(path.join(__dirname, "sw.js"), "utf8").includes("xindian-cashregister-v13"));
 check("main screen has no 點 label (removed)", !html.includes('<span class="total-label">點</span>'));
 
 ctx = loadFresh(makeStore());
@@ -798,13 +839,13 @@ check("sheet =找 shows 35 once received is enough", $("sheetRoot", doc).querySe
 check("sheet has no old changeLabel/changeAmount ids", !doc.querySelector("#changeLabel") && !doc.querySelector("#changeAmount"));
 check("cash box number green (cash-ink)", /\.received-display\{[^}]*color:var\(--cash-ink\)/.test(styleText) &&
   /\.received-input\{[^}]*color:var\(--cash-ink\)/.test(styleText));
-check("confirm button is just 確認結帳 (no number)", $("confirmBtn", doc).textContent === "確認結帳");
+check("confirm button is just 好 (no number)", $("confirmBtn", doc).textContent === "好");
 click($("keyboardBtn", doc));
 check("keyboard toggle shows 收 when open", $("keyboardBtn", doc).textContent === "收" && !!$("receivedInput", doc));
 click($("keyboardBtn", doc));
 check("keyboard toggle back to 鍵", $("keyboardBtn", doc).textContent === "鍵" && !!$("receivedDisplay", doc));
 click($("clearReceivedBtn", doc));
-check("confirm keeps 還差 + number when short", $("confirmBtn", doc).textContent === "還差 65");
+check("confirm stays 好 and disabled when short", $("confirmBtn", doc).textContent === "好" && $("confirmBtn", doc).disabled === true);
 check("sheet has no 找零 breakdown row", !$("sheetRoot", doc).querySelector("#sheetBreakdown"));
 sb.tapBill(100);
 click($("confirmBtn", doc)); // total 65, received 100, change 35
@@ -819,7 +860,7 @@ check("done screen has no breakdown chips", !doc.querySelector(".done-chips"));
 check("done sums: first row +收 100, second row -點 65, no dot between", (() => {
   const rows = doc.querySelectorAll(".done-sums");
   const t1 = rows[0].textContent, t2 = rows[1].textContent;
-  return rows.length === 2 && /\+收\s*100/.test(t1) && /-點\s*65/.test(t2) &&
+  return rows.length === 2 && /\+收\s*100/.test(t1) && /-\s*65/.test(t2) && !t2.includes("點") &&
     t1.indexOf("·") === -1 && t2.indexOf("·") === -1 &&
     !rows[0].className.includes("has-discount");
 })());
@@ -885,7 +926,7 @@ check("v5: done 點收 row comes before 找 row in DOM",
   $("sheetRoot", doc).innerHTML.indexOf("done-sums") < $("sheetRoot", doc).innerHTML.indexOf("done-change-row"));
 check("v5: done sums first row +收 100, second row -點 90", (() => {
   const rows = $("sheetRoot", doc).querySelectorAll(".done-sums");
-  return rows.length === 2 && /\+收\s*100/.test(rows[0].textContent) && /-點\s*90/.test(rows[1].textContent);
+  return rows.length === 2 && /\+收\s*100/.test(rows[0].textContent) && /-\s*90/.test(rows[1].textContent) && !rows[1].textContent.includes("點");
 })());
 check("v5: done 找 row shows 10 below the sums",
   doc.querySelector(".done-change-row").querySelector(".done-change").textContent === "10");
@@ -939,14 +980,14 @@ click($("confirmBtn", doc)); // total 1030, received 2000, change 970
 check("v16-v23: done sums first row +收 2000, second row -點 1030, no comma anywhere", (() => {
   const rows = $("sheetRoot", doc).querySelectorAll(".done-sums");
   const t = rows[0].textContent + rows[1].textContent;
-  return rows.length === 2 && /\+收\s*2000/.test(rows[0].textContent) && /-點\s*1030/.test(rows[1].textContent) && t.indexOf(",") === -1;
+  return rows.length === 2 && /\+收\s*2000/.test(rows[0].textContent) && /-\s*1030/.test(rows[1].textContent) && !rows[1].textContent.includes("點") && t.indexOf(",") === -1;
 })());
-check("v16-v23: -點 lives in the blue .total span, +收 in the green .received span", (() => {
+check("v16-v23: - lives in the theme-ink .total span, +收 in the green .received span", (() => {
   const rows = $("sheetRoot", doc).querySelectorAll(".done-sums");
   const total = rows[1].querySelector(".total");
   const received = rows[0].querySelector(".received");
-  return !!total && total.textContent.includes("-點") && !!received && received.textContent.includes("+收") &&
-    /\.done-sums \.total\{color:var\(--blue\)\}/.test(styleText) &&
+  return !!total && /-\s*1030/.test(total.textContent) && !total.textContent.includes("點") && !!received && received.textContent.includes("+收") &&
+    /\.done-sums \.total\{color:var\(--ink\)\}/.test(styleText) &&
     /\.done-sums \.received\{color:var\(--cash-ink\)\}/.test(styleText);
 })());
 check("v16-v23: done change label is =找 (red), number 970", (() => {
@@ -995,7 +1036,7 @@ check("v24-v38: sheet =找 shows 35 after tapBill 100",
 click($("confirmBtn", doc)); // total 65, received 100, change 35
 check("v24-v38: done first row +收 100, second row -點 65", (() => {
   const rows = $("sheetRoot", doc).querySelectorAll(".done-sums");
-  return rows.length === 2 && /\+收\s*100/.test(rows[0].textContent) && /-點\s*65/.test(rows[1].textContent);
+  return rows.length === 2 && /\+收\s*100/.test(rows[0].textContent) && /-\s*65/.test(rows[1].textContent) && !rows[1].textContent.includes("點");
 })());
 check("v24-v38: done =找 35 in third row", (() => {
   const line = $("sheetRoot", doc).querySelector(".done-change-row");
@@ -1023,6 +1064,156 @@ check("v24-v38: main total 1090 no comma; sheet =找 815 (1000-185)", (() => {
   sb3.tapBill(1000);
   const sheetOk = $("sheetChangeAmount", doc3).textContent === "815";
   return mainOk && sheetOk;
+})());
+
+// ---- Test 23: v87 voice + v2.2 port ----
+check("v87: SPEECH_RATE is 1.5", html.includes("var SPEECH_RATE = 1.5"));
+check("v87: 48 audio tags, 47 distinct inlined MP3 blobs as data:audio/mpeg", (() => {
+  const tags = [...html.matchAll(/<audio[^>]*>/g)];
+  const blobs = [...html.matchAll(/data:audio\/mpeg;base64,([A-Za-z0-9+/=]+)/g)];
+  const crypto = require("crypto");
+  const distinct = new Set(blobs.map((b) => crypto.createHash("sha256").update(Buffer.from(b[1], "base64")).digest("hex")));
+  return tags.length === 48 && blobs.length === 48 && distinct.size === 47 &&
+    blobs.every((b) => Buffer.from(b[1], "base64").subarray(0, 3).toString() === "ID3");
+})());
+check("v87: no data:application/octet-stream audio left (WebView/Chrome refuses it, silent)",
+  !html.includes("data:application/octet-stream")); 
+check("v87: hao + confirm-checkout + item audio ids present",
+  ["haoAudio", "confirmCheckoutAudio", "item-hong-cha", "item-qing-cha", "num-bai3", "num-qian1", "zhao", "shou", "dian"]
+    .every((id) => html.includes('id="' + id + '"')));
+check("v87: repeat-speech buttons exist (sheet + done)", html.includes("repeatSheetBtn") && html.includes("repeatOrderBtn"));
+check("v87: confirm button label is 好 in sheet HTML", html.includes('aria-label="好，確認結帳">好</button>'));
+check("v87: title is 新店收銀機, STORAGE_KEY v3, sw registration present",
+  html.includes("<title>新店收銀機</title>") &&
+  html.includes('var STORAGE_KEY = "xindian_cashregister_v3"') &&
+  html.includes('navigator.serviceWorker.register("../../sw.js")'));
+
+// ---- Test 24: v2.3 native TTS bridge for custom items ----
+const javaSrc = fs.readFileSync(path.join(__dirname, "app", "src", "com", "t3e3c", "cashregister", "MainActivity.java"), "utf8");
+check("v2.3: shell exposes AndroidTTS bridge with zh-TW, 1.5x, pitch 1.0, done callback",
+  javaSrc.includes('addJavascriptInterface(new TtsBridge(), "AndroidTTS")') &&
+  javaSrc.includes("android.speech.tts.TextToSpeech") &&
+  javaSrc.includes("new java.util.Locale(\"zh\", \"TW\")") &&
+  javaSrc.includes("setSpeechRate(1.5f)") && javaSrc.includes("setPitch(1.0f)") &&
+  javaSrc.includes("UtteranceProgressListener") && javaSrc.includes("__androidTtsDone") &&
+  javaSrc.includes("tts.shutdown()"));
+check("v2.3: JS device-voice path tries AndroidTTS first, falls back to speechSynthesis, stops it on stop", (() => {
+  const fn = code.slice(code.indexOf("function speakWithDeviceVoice"), code.indexOf("function speakGoodFallback"));
+  return fn.indexOf("window.AndroidTTS") !== -1 &&
+    fn.indexOf("window.AndroidTTS") < fn.indexOf("window.speechSynthesis") &&
+    code.includes("window.__androidTtsDone = function") &&
+    code.includes("androidTtsPending") &&
+    code.includes('if (window.AndroidTTS && window.AndroidTTS.stop) window.AndroidTTS.stop()') &&
+    code.includes("AndroidTTS.warmUp");
+})());
+check("v2.3: 臭豆腐大 / 巨無霸 / 兒童餐 / 美味蟹堡 already have pre-recorded audio (bridge is only for the rest)",
+  ["\"臭豆腐大\"", "\"巨無霸\"", "\"兒童餐\"", "\"美味蟹堡\""].every((n) => code.includes(n + ': "item-')));
+check("v2.3: pre-recorded items still go through speakSequence first (bridge only for no-recording items)",
+  code.includes('var audioId = ITEM_AUDIO_IDS[name];') &&
+  code.indexOf('speakSequence([audioId]') < code.indexOf('speakWithDeviceVoice(name + chineseNumberText(price))'));
+check("v2.3: custom items go through AndroidTTS (runtime, fake bridge)", (() => {
+  const c = loadFresh(makeStore());
+  const sb = c.sb;
+  const calls = [];
+  let stops = 0;
+  sb.window.AndroidTTS = {
+    speak(text, id) { calls.push({ text, id }); sb.window.__androidTtsDone(id); },
+    stop() { stops++; },
+    warmUp() {},
+  };
+  // 三分甜 45 / 辣味雞塊 60 / 豆皮 20: no pre-recorded audio -> native TTS, text is name + Chinese price
+  sb.speakItem("\u4e09\u5206\u751c", 45);
+  // every other unrecorded custom item on the user's phone uses the same path
+  sb.speakItem("\u8fa3\u5473\u96de\u584a", 60);
+  sb.speakItem("\u8c46\u76ae", 20);
+  return calls.length === 3 &&
+    calls[0].text === "\u4e09\u5206\u751c\u56db\u5341\u4e94" &&
+    calls[1].text === "\u8fa3\u5473\u96de\u584a\u516d\u5341" &&
+    calls[2].text === "\u8c46\u76ae\u4e8c\u5341" &&
+    stops >= 3; // each speak stops the previous utterance first
+})());
+check("v2.3: speakItemsQty (done screen) custom-only lines chain through AndroidTTS, onDone fires per segment", (() => {
+  const c = loadFresh(makeStore());
+  const sb = c.sb;
+  const calls = [];
+  sb.window.AndroidTTS = {
+    speak(text, id) { calls.push(text); sb.window.__androidTtsDone(id); },
+    stop() {},
+    warmUp() {},
+  };
+  sb.speakItemsQty([
+    { name: "\u4e09\u5206\u751c", qty: 2 },
+    { name: "\u8fa3\u8106\u8178", qty: 1 },
+    { name: "\u4e39\u4e39\u6f22\u5821", qty: 1 },
+  ]);
+  return calls.length === 1 && calls[0] === "\u4e09\u5206\u751c\u4e8c\u3001\u8fa3\u8106\u8178\u4e00\u3001\u4e39\u4e39\u6f22\u5821\u4e00";
+})());
+check("v2.3: stop cancels a pending native utterance and its late callback does not fire onDone", (() => {
+  const c = loadFresh(makeStore());
+  const sb = c.sb;
+  const calls = [];
+  sb.window.AndroidTTS = {
+    speak(text, id) { calls.push(id); /* no callback: still speaking */ },
+    stop() {},
+    warmUp() {},
+  };
+  let done = false;
+  sb.speakWithDeviceVoice("\u4e09\u5206\u751c\u56db\u5341\u4e94", () => { done = true; });
+  if (calls.length !== 1) return false;
+  sb.stopDeviceSpeech();
+  sb.window.__androidTtsDone(calls[0]);
+  return done === false;
+})());
+check("v2.3: without a bridge, device voice still falls back to speechSynthesis (Space/browser)", (() => {
+  const c = loadFresh(makeStore());
+  const sb = c.sb;
+  // loadFresh provides speechSynthesis but no AndroidTTS
+  return sb.window.AndroidTTS === undefined &&
+    code.includes("if (!window.speechSynthesis || !window.SpeechSynthesisUtterance)");
+})());
+
+// ---- Test 25: v88 checkout-sheet items row speaks (v2.4 port) ----
+check("v88: sheet items row is a speak button (sheetItemsBtn, data-speak, not a plain <p>)",
+  html.includes('id="sheetItemsBtn"') && html.includes('class="sheet-items-btn"') &&
+  code.includes('$("sheetItemsBtn").onclick = function () {') &&
+  code.includes('speakItemsQty(cartLines()') &&
+  !/\.sheet-items p\{/.test(styleText));
+check("v88: done screen still uses the same speakItemsQty (shared function, not speakDoneItems)",
+  code.includes('function speakItemsQty(lines)') && !code.includes("speakDoneItems"));
+check("v88: tapping the sheet items row speaks the items via AndroidTTS for custom items", (() => {
+  const c = loadFresh(makeStore());
+  const sb = c.sb; const doc = c.doc;
+  // add a custom item with no pre-recorded audio, as the user does on the phone
+  click($("editBtn", doc));
+  setInput($("new-name", doc), "四季春");
+  setInput($("new-price", doc), "45");
+  click($("addItemBtn", doc));
+  click($("editBtn", doc));
+  const item = sb.liveMenu().find((m) => m.name === "四季春");
+  if (!item) return false;
+  sb.addToCart(item.id);
+  sb.openSheet();
+  const btn = $("sheetItemsBtn", doc);
+  if (!btn || !btn.hasAttribute("data-speak")) return false;
+  const calls = [];
+  sb.window.AndroidTTS = {
+    speak(text, id) { calls.push(text); sb.window.__androidTtsDone(id); },
+    stop() {},
+    warmUp() {},
+  };
+  const before = sb.itemCount();
+  click(btn);
+  return calls.length === 1 && calls[0] === "四季春一" &&
+    sb.itemCount() === before && sb.state.sales.length === 0;
+})());
+check("v88: sheet items row still shows the items line (no layout change)", (() => {
+  const c = loadFresh(makeStore());
+  const sb = c.sb; const doc = c.doc;
+  sb.addToCart(1); // 紅茶 $30
+  sb.addToCart(2); // 青茶 $35
+  sb.openSheet();
+  const t = $("sheetRoot", doc).querySelector(".sheet-items").textContent;
+  return t.includes("紅茶") && t.includes("青茶");
 })());
 
 console.log(failures === 0 ? "\nALL TESTS PASSED" : "\n" + failures + " TEST(S) FAILED");
