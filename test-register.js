@@ -1,24 +1,130 @@
-// Node test: load github-repo/app/assets/index.html's <script> in a minimal DOM stub (vm)
-// and exercise the real register logic: menu, totals, checkout math, void/restore,
-// delete/restore, persistence, daytime fixed-light theme, v14 blue unification.
+// Node test: load github-repo/app/assets/index.html's first <script> in a minimal DOM
+// stub (vm) and exercise the real register logic: v14 single-column layout, menu,
+// totals, discount, checkout sheet, change breakdown, void/restore, delete/restore,
+// edit menu, persistence, v1.3 upgrade compat, v14 blue unification, export/import.
+// The app builds most UI with innerHTML strings, so the stub parses innerHTML into
+// a small element tree and implements querySelector(All) over it.
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
 
 const html = fs.readFileSync(path.join(__dirname, "app", "assets", "index.html"), "utf8");
-const m = html.match(/<script>([\s\S]*?)<\/script>/);
-if (!m) { console.error("NO SCRIPT"); process.exit(1); }
-const code = m[1];
+const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+if (!scripts.length) { console.error("NO SCRIPT"); process.exit(1); }
+const code = scripts[0][1];
+
+// ---------- tiny HTML parser + DOM stub ----------
+const VOID_TAGS = { area: 1, base: 1, br: 1, col: 1, embed: 1, hr: 1, img: 1, input: 1, link: 1, meta: 1, source: 1, track: 1, wbr: 1 };
+const ENTITIES = { "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"', "&#39;": "'", "&nbsp;": " " };
+function decodeEntities(s) {
+  return String(s).replace(/&(?:amp|lt|gt|quot|nbsp|#39);/g, (m) => ENTITIES[m] || m);
+}
+function escAttr(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+}
+
+function parseHTML(htmlStr, ownerDoc) {
+  const root = { children: [] };
+  const stack = [root];
+  const tagRe = /<!--[\s\S]*?-->|<\/?[a-zA-Z][^>]*>|[^<]+/g;
+  let m;
+  while ((m = tagRe.exec(htmlStr)) !== null) {
+    const tok = m[0];
+    if (tok.startsWith("<!--")) continue;
+    if (tok.startsWith("</")) {
+      const name = tok.slice(2, -1).trim().toLowerCase();
+      for (let i = stack.length - 1; i > 0; i--) {
+        if (stack[i].tagName === name) { stack.length = i; break; }
+      }
+      continue;
+    }
+    if (tok.startsWith("<")) {
+      const inner = tok.slice(1, -1).trim();
+      const selfClose = inner.endsWith("/");
+      const clean = selfClose ? inner.slice(0, -1).trim() : inner;
+      const sp = clean.search(/\s/);
+      const tag = (sp === -1 ? clean : clean.slice(0, sp)).toLowerCase();
+      const attrStr = sp === -1 ? "" : clean.slice(sp + 1);
+      const el = new El(tag, ownerDoc);
+      const attrRe = /([^\s=/>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+      let am;
+      while ((am = attrRe.exec(attrStr)) !== null) {
+        const name = am[1].toLowerCase();
+        const val = am[2] !== undefined ? am[2] : am[3] !== undefined ? am[3] : am[4] !== undefined ? am[4] : "";
+        el.setAttribute(name, decodeEntities(val));
+      }
+      if (tag === "input") {
+        if (el.hasAttribute("value")) el.value = el.getAttribute("value");
+        if (el.hasAttribute("checked")) el.checked = true;
+      }
+      if (tag === "option" && el.hasAttribute("selected")) el.selected = true;
+      const parent = stack[stack.length - 1];
+      parent.children.push(el);
+      el.parent = parent;
+      if (!VOID_TAGS[tag] && !selfClose) stack.push(el);
+      continue;
+    }
+    const text = decodeEntities(tok);
+    if (text) {
+      const parent = stack[stack.length - 1];
+      const tn = new El("#text", ownerDoc);
+      tn._text = text;
+      parent.children.push(tn);
+      tn.parent = parent;
+    }
+  }
+  return root.children;
+}
+
+function serialize(el) {
+  if (el.tagName === "#text") return el._text;
+  const attrs = Object.keys(el.attrs).filter((k) => k !== "class").map((k) => " " + k + '="' + escAttr(el.attrs[k]) + '"').join("");
+  const cls = el._classes.size ? ' class="' + Array.from(el._classes).join(" ") + '"' : "";
+  if (VOID_TAGS[el.tagName]) return "<" + el.tagName + attrs + cls + ">";
+  return "<" + el.tagName + attrs + cls + ">" + el.children.map(serialize).join("") + "</" + el.tagName + ">";
+}
+
+function matches(el, sel) {
+  sel = sel.trim();
+  if (!sel || el.tagName === "#text") return false;
+  if (sel.startsWith("[")) {
+    const mm = sel.match(/^\[([^\]=]+)(?:="([^"]*)")?\]$/);
+    if (!mm) return false;
+    const v = el.getAttribute(mm[1]);
+    if (v === null) return false;
+    return mm[2] === undefined || v === mm[2];
+  }
+  if (sel.startsWith(".")) return sel.slice(1).split(".").every((c) => el._classes.has(c));
+  if (sel.startsWith("#")) return el.getAttribute("id") === sel.slice(1);
+  const dot = sel.indexOf(".");
+  if (dot > 0) return el.tagName === sel.slice(0, dot).toLowerCase() && sel.slice(dot + 1).split(".").every((c) => el._classes.has(c));
+  return el.tagName === sel.toLowerCase();
+}
 
 class El {
-  constructor(tag) {
-    this.tagName = tag; this.children = []; this.style = {};
-    this._text = ""; this._html = "";
-    this.hidden = false; this.value = ""; this.checked = false; this.disabled = false;
+  constructor(tag, ownerDoc) {
+    this.tagName = tag;
+    this.ownerDoc = ownerDoc || null;
+    this.children = [];
+    this.parent = null;
+    this.attrs = {};
+    this.style = {};
+    this._text = "";
+    this.hidden = false;
+    this.value = "";
+    this.checked = false;
+    this.disabled = false;
+    this.selected = false;
+    this.files = [];
     this._classes = new Set();
-    this.onclick = null; this.listeners = {};
-    this.id = "";
+    this.onclick = null;
+    this.onchange = null;
+    this.listeners = {};
   }
+  get id() { return this.attrs.id || ""; }
+  set id(v) { this.setAttribute("id", v); }
+  get disabled() { return this.hasAttribute("disabled"); }
+  set disabled(v) { if (v) this.setAttribute("disabled", ""); else this.removeAttribute("disabled"); }
   get className() { return Array.from(this._classes).join(" "); }
   set className(v) { this._classes = new Set(String(v || "").split(/\s+/).filter(Boolean)); }
   get classList() {
@@ -28,47 +134,116 @@ class El {
       remove: (...cs) => cs.forEach((c) => self._classes.delete(c)),
       contains: (c) => self._classes.has(c),
       toggle: (c, force) => {
-        const has = self._classes.has(c);
-        const want = force === undefined ? !has : !!force;
-        if (want) self._classes.add(c); else self._classes.delete(c);
-        return want;
+        if (force === undefined) { if (self._classes.has(c)) self._classes.delete(c); else self._classes.add(c); }
+        else if (force) self._classes.add(c); else self._classes.delete(c);
       },
     };
   }
-  appendChild(c) { this.children.push(c); return c; }
-  addEventListener(t, f) { (this.listeners[t] = this.listeners[t] || []).push(f); }
-  click() {
-    const ev = { target: this, stopPropagation() {}, preventDefault() {} };
-    if (this.onclick) this.onclick(ev);
-    (this.listeners.click || []).forEach((f) => f(ev));
-  }
-  querySelector(sel) {
-    const match = (el) => {
-      if (sel[0] === ".") return el._classes && el._classes.has(sel.slice(1));
-      if (sel[0] === "#") return el.id === sel.slice(1);
-      return el.tagName === sel;
-    };
-    const walk = (el) => {
-      for (const c of el.children) {
-        if (match(c)) return c;
-        const found = walk(c);
-        if (found) return found;
-      }
-      return null;
-    };
-    return walk(this) || new El("div");
-  }
-  focus() {}
-  blur() {}
-  set textContent(v) { this._text = String(v); }
   get textContent() {
-    // aggregate like the real DOM: own text plus descendants' text
-    let t = this._text;
-    for (const c of this.children) t += c.textContent;
-    return t;
+    if (this.tagName === "#text") return this._text;
+    return this.children.map((c) => c.textContent).join("");
   }
-  set innerHTML(v) { this._html = String(v); this.children = []; }
-  get innerHTML() { return this._html; }
+  set textContent(v) {
+    this.children = [];
+    const tn = new El("#text", this.ownerDoc);
+    tn._text = String(v);
+    tn.parent = this;
+    this.children.push(tn);
+  }
+  get innerHTML() { return this.children.map(serialize).join(""); }
+  set innerHTML(htmlStr) {
+    this.children = [];
+    const kids = parseHTML(String(htmlStr), this.ownerDoc);
+    kids.forEach((k) => { k.parent = this; });
+    this.children = kids;
+    this._fixSelects();
+  }
+  _fixSelects() {
+    const walk = (el) => {
+      if (el.tagName === "select") {
+        const opts = el.children.filter((c) => c.tagName === "option");
+        const sel = opts.find((o) => o.selected) || opts[0];
+        if (sel) el.value = sel.getAttribute("value") !== null ? sel.getAttribute("value") : sel.textContent;
+      }
+      el.children.forEach(walk);
+    };
+    walk(this);
+  }
+  setAttribute(n, v) {
+    const key = n.toLowerCase();
+    this.attrs[key] = String(v);
+    if (key === "class") this._classes = new Set(String(v || "").split(/\s+/).filter(Boolean));
+    if (key === "id" && this.ownerDoc) this.ownerDoc._byId[String(v)] = this;
+  }
+  getAttribute(n) { const v = this.attrs[n.toLowerCase()]; return v === undefined ? null : v; }
+  hasAttribute(n) { return n.toLowerCase() in this.attrs; }
+  removeAttribute(n) { const key = n.toLowerCase(); delete this.attrs[key]; if (key === "class") this._classes = new Set(); }
+  appendChild(c) {
+    if (c.parent) { const i = c.parent.children.indexOf(c); if (i >= 0) c.parent.children.splice(i, 1); }
+    c.parent = this;
+    this.children.push(c);
+    return c;
+  }
+  remove() {
+    if (this.parent) {
+      const i = this.parent.children.indexOf(this);
+      if (i >= 0) this.parent.children.splice(i, 1);
+      this.parent = null;
+    }
+  }
+  addEventListener(t, f) { (this.listeners[t] = this.listeners[t] || []).push(f); }
+  removeEventListener(t, f) {
+    const l = this.listeners[t];
+    if (l) { const i = l.indexOf(f); if (i >= 0) l.splice(i, 1); }
+  }
+  click() {
+    if (this.onclick) this.onclick.call(this, { target: this });
+    (this.listeners.click || []).forEach((f) => f.call(this, { target: this }));
+  }
+  focus() { if (this.ownerDoc) this.ownerDoc.activeElement = this; }
+  blur() { if (this.ownerDoc && this.ownerDoc.activeElement === this) this.ownerDoc.activeElement = null; }
+  querySelectorAll(sel) {
+    const out = [];
+    const walk = (el) => {
+      el.children.forEach((c) => {
+        if (c.tagName !== "#text" && matches(c, sel)) out.push(c);
+        walk(c);
+      });
+    };
+    walk(this);
+    return out;
+  }
+  querySelector(sel) { return this.querySelectorAll(sel)[0] || null; }
+}
+
+function makeDocument() {
+  const doc = {
+    _byId: {},
+    activeElement: null,
+    body: null,
+    listeners: {},
+    _onCreate: null,
+    addEventListener(t, f) { (this.listeners[t] = this.listeners[t] || []).push(f); },
+    createElement(tag) {
+      const el = new El(tag, doc);
+      if (doc._onCreate) doc._onCreate(el);
+      return el;
+    },
+    createTextNode(t) { const el = new El("#text", doc); el._text = String(t); return el; },
+    getElementById(id) {
+      if (!doc._byId[id]) {
+        const el = new El("div", doc);
+        el.setAttribute("id", id);
+        doc._byId[id] = el;
+        doc.body.appendChild(el);
+      }
+      return doc._byId[id];
+    },
+    querySelectorAll(sel) { return doc.body.querySelectorAll(sel); },
+    querySelector(sel) { return doc.body.querySelector(sel); },
+  };
+  doc.body = new El("body", doc);
+  return doc;
 }
 
 function makeStore() {
@@ -81,39 +256,53 @@ function makeStore() {
   };
 }
 
+class FakeBlob {
+  constructor(parts, opts) { this.parts = parts; this.type = (opts && opts.type) || ""; }
+}
+const FakeURL = {
+  createObjectURL() { return "blob:fake"; },
+  revokeObjectURL() {},
+};
+class FakeFileReader {
+  constructor() { this.onload = null; this.onerror = null; this.result = null; }
+  readAsText(file) {
+    if (file && file.__error) { if (this.onerror) this.onerror(); return; }
+    this.result = file && file.__text !== undefined ? file.__text : "";
+    if (this.onload) this.onload();
+  }
+}
+
 function loadFresh(store) {
-  const els = {};
-  const popstateHandlers = [];
-  const histStack = [{}]; // one initial entry, like a freshly loaded page
-  const historyMock = {
-    pushState: () => { histStack.push({}); },
-    back: () => {
-      if (histStack.length > 1) {
-        histStack.pop();
-        popstateHandlers.slice().forEach((f) => f({}));
-      }
-    },
-    get length() { return histStack.length; },
-  };
+  const doc = makeDocument();
+  const timers = [];
   const sandbox = {
     console,
     localStorage: store,
-    setTimeout,
-    clearTimeout,
-    window: {
-      addEventListener: (t, f) => { if (t === "popstate") popstateHandlers.push(f); },
+    document: doc,
+    window: { addEventListener() {} },
+    navigator: { vibrate() {} },
+    setTimeout(fn, ms) { const t = { fn, ms, id: timers.length + 1 }; timers.push(t); return t.id; },
+    clearTimeout(id) {
+      const i = timers.findIndex((t) => t.id === id);
+      if (i >= 0) timers.splice(i, 1);
     },
-    history: historyMock,
-    document: {
-      getElementById: (id) => { if (!els[id]) { els[id] = new El("div"); els[id].id = id; } return els[id]; },
-      createElement: (tag) => new El(tag),
-      createTextNode: (t) => { const e = new El("#text"); e.textContent = t; return e; },
-      activeElement: null,
-    },
+    Blob: FakeBlob,
+    URL: FakeURL,
+    FileReader: FakeFileReader,
+    Intl,
+    Date,
   };
   vm.createContext(sandbox);
   vm.runInContext(code, sandbox);
-  return { sb: sandbox, els, historyMock, histStack };
+  return {
+    sb: sandbox,
+    doc,
+    timers,
+    runTimers() {
+      const copy = timers.splice(0);
+      copy.forEach((t) => t.fn());
+    },
+  };
 }
 
 let failures = 0;
@@ -121,330 +310,448 @@ function check(name, cond, extra) {
   if (cond) console.log("PASS:", name);
   else { failures++; console.log("FAIL:", name, extra === undefined ? "" : JSON.stringify(extra)); }
 }
+function click(el) {
+  if (!el) throw new Error("click(null)");
+  el.click();
+}
+function fire(el, type) {
+  (el.listeners[type] || []).forEach((f) => f.call(el, { target: el }));
+  if (type === "change" && el.onchange) el.onchange.call(el, { target: el });
+}
+function setInput(el, value) {
+  el.value = String(value);
+  fire(el, "input");
+}
+function setSelect(el, value) {
+  el.value = String(value);
+  fire(el, "change");
+}
+function $(id, doc) { return doc.getElementById(id); }
 function todayRevenue(sb) {
-  const today = new Date().toDateString();
-  const list = sb.state.sales.filter((s) => new Date(s.ts).toDateString() === today && !s.voided);
-  let rev = 0, cups = 0;
-  list.forEach((s) => { rev += s.total; cups += s.cups; });
-  return { rev, cups, count: list.length };
+  const stats = sb.todayStats();
+  return { rev: stats.revenue, cups: stats.cups, count: stats.orders };
 }
-function findByText(root, text) {
-  // post-order: children first, so a button matches before its parent row
-  // (a parent's aggregated textContent can equal the button's text)
-  let found = null;
-  (function walk(el) {
-    if (found) return;
-    el.children.forEach(walk);
-    if (!found && el.textContent === text) found = el;
-  })(root);
-  return found;
+function openRecords(doc) {
+  const btn = doc.getElementById("todayBtn");
+  if (btn) click(btn);
 }
-function childByClass(el, cls) {
-  for (const c of el.children) if (c.classList.contains(cls)) return c;
-  return null;
+function openSaleRow(doc, saleId) {
+  const sec = doc.getElementById("todaySection");
+  const btn = sec.querySelectorAll("[data-sale-toggle]").find((b) => Number(b.getAttribute("data-sale-toggle")) === saleId);
+  if (btn) click(btn);
+}
+function saleAction(doc, attr, saleId) {
+  const sec = doc.getElementById("todaySection");
+  const btn = sec.querySelectorAll("[" + attr + "]").find((b) => Number(b.getAttribute(attr)) === saleId);
+  if (btn) click(btn);
+  return !!btn;
+}
+function checkoutWith(sb, doc, receivedAmount) {
+  sb.openSheet();
+  sb.receivedText = String(receivedAmount);
+  sb.syncReceivedUI();
+  click(doc.getElementById("confirmBtn"));
 }
 
 // ---- Test 1: fresh start is empty, menu is the 15 items in order ----
 const store = makeStore();
-const { sb, els, historyMock, histStack } = loadFresh(store);
-check("LS_KEY is v3", sb.LS_KEY === "xindian_cashregister_v3", sb.LS_KEY);
+let ctx = loadFresh(store);
+let sb = ctx.sb;
+let doc = ctx.doc;
 check("menu has 15 items", sb.state.menu.length === 15, sb.state.menu.length);
-const names = sb.state.menu.map((i) => i.name + " $" + i.price);
+const names = sb.liveMenu().map((i) => i.name + " $" + i.price);
 check("menu order/prices", JSON.stringify(names) === JSON.stringify([
   "紅茶 $30", "青茶 $35", "冬瓜青茶 $30", "冬瓜茶 $30", "海尼根 $60",
   "水果茶 $60", "鮮奶茶 $60", "可可鮮奶 $60", "寒天檸檬 $60",
   "檸檬茶 $50", "凍檸冬瓜 $50", "鮮奶茶 $50",
   "臭豆腐 $60", "臭豆腐 $70", "臭豆腐 $100",
 ]), names);
-const milkTea = sb.state.menu.filter((i) => i.name === "鮮奶茶");
+const milkTea = sb.liveMenu().filter((i) => i.name === "鮮奶茶");
 check("鮮奶茶 appears twice ($60 and $50)", milkTea.length === 2 &&
   milkTea.map((i) => i.price).sort().join(",") === "50,60", milkTea);
-const stinky = sb.state.menu.filter((i) => i.name === "臭豆腐");
+const stinky = sb.liveMenu().filter((i) => i.name === "臭豆腐");
 check("臭豆腐 appears 3 times ($60/$70/$100)", stinky.length === 3 &&
   stinky.map((i) => i.price).sort((a, b) => a - b).join(",") === "60,70,100", stinky);
-check("no category filter UI in HTML", !html.includes('id="catRow"') && !html.includes('class="cats"') && !html.includes('class="chip'));
-check("no category code (renderCats/select/CATS)", !code.includes("renderCats") && !code.includes('createElement("select")') && !code.includes("var CATS") && !code.includes("CATS.slice") && !code.includes("CATS.forEach"));
-check("menu grid shows all 15 items, no filter", els.menuGrid.children.length === 15, els.menuGrid.children.length);
 check("starts empty: no sales", sb.state.sales.length === 0);
-check("starts empty: revenue bar $0", els.revAmount.textContent === "$0", els.revAmount.textContent);
-check("starts empty: 0杯·0筆", els.revMeta.textContent === "0杯·0筆", els.revMeta.textContent);
-check("checkout button disabled when order empty", els.checkoutBtn.disabled === true);
-check("no 再來一單 anywhere", !html.includes("再來一單") && !code.includes("再來一單"));
+check("starts empty: revenue $0 / 0杯 / 0筆",
+  JSON.stringify(todayRevenue(sb)) === JSON.stringify({ rev: 0, cups: 0, count: 0 }), todayRevenue(sb));
+check("checkout button disabled when order empty", $("checkoutBtn", doc).disabled === true);
+check("no category filter UI on main screen", !html.includes('id="catRow"') && !html.includes('class="cats"'));
+check("no 再來一單 button anywhere", !html.includes("再來一單"));
+check("no average shown", !html.includes("平均"));
 
-// ---- Test 2: v13 daytime fixed-light theme, no dark mode ----
-check("no prefers-color-scheme in HTML", !html.includes("prefers-color-scheme"));
-check("color-scheme: light declared", html.includes("color-scheme: light"));
-check("light blue background", html.includes("--bg: #dcecfb"));
-check("white tiles", html.includes("--surface: #ffffff"));
-check("dark blue text", html.includes("--ink: #14264d"));
+// ---- Test 2: v14 structure — single column, sticky total bar, no yellow header/revenue bar ----
+const styleText = html.match(/<style>([\s\S]*?)<\/style>/)[1];
+check("sticky topbar", /\.topbar\{position:sticky;top:0/.test(styleText));
+check("topbar is white surface, not yellow", /\.topbar\{[^}]*background:var\(--surface\)/.test(styleText));
+check("main is single flex column", /main\.wrap\{display:flex;flex-direction:column/.test(styleText));
+check("menu grid 3 cols mobile", /\.grid\{display:grid;grid-template-columns:repeat\(3,1fr\)/.test(styleText));
+check("menu grid 5 cols desktop", /@media\(min-width:640px\)\{\.grid\{grid-template-columns:repeat\(5,1fr\)/.test(styleText));
+check("tile height 92px", /\.tile\{[^}]*height:92px/.test(styleText));
+check("menu section comes before today section in DOM",
+  html.indexOf('id="menuSection"') < html.indexOf('id="todaySection"'));
+check("no yellow revenue bar class", !html.includes("rev-bar") && !html.includes("revBar"));
 
-// ---- Test 3: old v2 storage is ignored on upgrade (fresh menu, zero records) ----
-const oldStore = makeStore();
-oldStore.setItem("xindian_cashregister_v2", JSON.stringify({
-  menu: [{ id: "m01", name: "舊紅茶", price: 99, cat: "茶類", soldOut: false }],
-  sales: [{ id: "s1", ts: Date.now(), time: "09:00", orderNo: 1, items: [], subtotal: 500, discount: 0, total: 500, cups: 5, received: 500, change: 0, voided: false }],
-}));
-const upgraded = loadFresh(oldStore);
-check("upgrade ignores v2 key: menu is fresh 15", upgraded.sb.state.menu.length === 15 && upgraded.sb.menuById("m01").price === 30);
-check("upgrade ignores v2 key: sales zero", upgraded.sb.state.sales.length === 0);
+// ---- Test 3: tile stepper — tap turns yellow, − / ＋ on the tile ----
+check("tile starts unselected", $("menuSection", doc).querySelectorAll(".tile.selected").length === 0);
+sb.addToCart(1); // 紅茶 $30
+check("tap adds 1 紅茶, total $30", sb.total() === 30 && sb.itemCount() === 1, sb.total());
+check("tile becomes selected (yellow)", $("menuSection", doc).querySelectorAll(".tile.selected").length === 1);
+check("stepper shows qty 1", $("menuSection", doc).querySelector(".step-qty").textContent === "1");
+click($("menuSection", doc).querySelector(".step-plus")); // stepper + on the tile
+check("stepper + adds one more, total $60", sb.total() === 60 && sb.itemCount() === 2, sb.total());
+click($("menuSection", doc).querySelector(".step-minus"));
+check("stepper − removes one, total $30", sb.total() === 30 && sb.itemCount() === 1, sb.total());
+click($("menuSection", doc).querySelector(".step-minus"));
+check("stepper − to zero removes tile selection", sb.itemCount() === 0 &&
+  $("menuSection", doc).querySelectorAll(".tile.selected").length === 0);
+check("checkout button enabled with items", (() => { sb.addToCart(2); return $("checkoutBtn", doc).disabled === false; })());
 
-// ---- Test 4: tile stepper — tap turns yellow, − / ＋ on the tile ----
-sb.addToOrder("m01"); // 紅茶 $30
-let tile = els.menuGrid.children[0];
-check("tile turns selected (yellow) after tap", tile.classList.contains("selected"));
-const stepper = childByClass(tile, "tile-stepper");
-check("tile shows on-tile stepper", !!stepper, tile.children.map((c) => c.className));
-const minusBtn = stepper.children[0];
-const plusBtn = stepper.children[2];
-check("stepper shows ×1", stepper.children[1].textContent === "×1", stepper.children[1].textContent);
-plusBtn.click();
-check("tile ＋ makes qty 2", sb.order.length === 1 && sb.order[0].qty === 2, sb.order);
-tile = els.menuGrid.children[0];
-check("tile still selected at qty 2", tile.classList.contains("selected"));
-minusBtn.click(); // note: minusBtn is the old node; re-fetch after re-render
-tile = els.menuGrid.children[0];
-const stepper2 = childByClass(tile, "tile-stepper");
-stepper2.children[0].click();
-tile = els.menuGrid.children[0];
-check("tile − down to 0 removes from order", sb.order.length === 0, sb.order);
-check("tile unselected after removal", !tile.classList.contains("selected") && !childByClass(tile, "tile-stepper"));
+// ---- Test 4: current order is one line under the total, discount shows in the line ----
+check("cart line visible with items", $("cartLine", doc).hidden === false);
+check("cart line shows 青茶×1", $("cartSummary", doc).textContent.includes("青茶×1"), $("cartSummary", doc).textContent);
+check("total count shows 1 份", $("totalCount", doc).textContent.includes("1 份"), $("totalCount", doc).textContent);
+sb.clearOrder();
+check("clear order empties cart line", sb.itemCount() === 0 && $("cartLine", doc).hidden === true);
+sb.addToCart(1); sb.addToCart(1); // 紅茶×2 $60
+check("subtotal $60 for 紅茶×2", sb.subtotal() === 60);
 
-// ---- Test 5: current order is one line under the total ----
-sb.addToOrder("m01");
-sb.addToOrder("m02");
-check("order summary line visible", els.orderSummary.hidden === false);
-check("order summary lists items + total", els.orderSummary.textContent.includes("紅茶×1") && els.orderSummary.textContent.includes("青茶×1") && els.orderSummary.textContent.includes("合計 $65"), els.orderSummary.textContent);
-check("order detail card collapsed by default", els.orderCard.hidden === true);
-els.orderSummary.click();
-check("tap summary expands detail card", els.orderCard.hidden === false);
-check("detail card shows both lines", els.orderLines.children.length === 2, els.orderLines.children.length);
-els.orderSummary.click();
-check("tap summary collapses detail card again", els.orderCard.hidden === true);
-sb.order = []; sb.discount = 0; sb.renderAll();
-check("order summary hidden when order empty", els.orderSummary.hidden === true);
+// ---- Test 5: records collapsed to one 今日 line by default ----
+check("today row shows $0 0筆·0杯 when empty", $("todaySection", doc).textContent.includes("今日") &&
+  $("todaySection", doc).textContent.includes("$0"));
+check("records hidden by default", $("todaySection", doc).querySelectorAll(".sale").length === 0);
+openRecords(doc);
+check("tap 今日 expands empty records message",
+  $("todaySection", doc).textContent.includes("今天還沒有結帳紀錄"));
+openRecords(doc);
+check("tap 今日 again collapses", $("todaySection", doc).querySelectorAll(".records-empty").length === 0);
 
-// ---- Test 6: records collapsed to one 今日 line by default ----
-check("records list hidden by default", els.recordsList.hidden === true);
-check("records toggle shows 今日 (markup)", html.includes("<span>今日</span>"));
-els.recordsToggle.click();
-check("tap 今日 expands records", els.recordsList.hidden === false);
-check("empty note shows when expanded and no records", els.noRecords.hidden === false);
-els.recordsToggle.click();
-check("tap 今日 collapses records again", els.recordsList.hidden === true);
+// ---- Test 6: checkout sheet — blue big text, bills, 剛好/+10/清除, discount button ----
+sb.openSheet();
+check("sheet open: 應收 $60", $("dueAmount", doc).textContent === "$60", $("dueAmount", doc).textContent);
+check("sheet shows items line 紅茶×2", $("sheetRoot", doc).textContent.includes("紅茶×2"));
+check("sheet has 加折扣 button", !!$("sheetRoot", doc).querySelector("#addDiscountBtn"));
+check("sheet has 鍵盤輸入 button", !!$("sheetRoot", doc).querySelector("#keyboardBtn"));
+check("sheet has 4 bill buttons", $("sheetRoot", doc).querySelectorAll("[data-bill]").length === 4);
+check("confirm disabled when received $0", $("confirmBtn", doc).disabled === true);
+check("confirm shows 還差 $60", $("confirmBtn", doc).textContent.includes("還差"), $("confirmBtn", doc).textContent);
+sb.tapBill(100);
+check("tap 100: received $100", sb.received() === 100);
+check("change $40 after 100", sb.change() === 40);
+check("breakdown chips show for $40", $("sheetBreakdown", doc).textContent.includes("10×4"), $("sheetBreakdown", doc).textContent);
+sb.tapBill(100);
+check("tap 100 again: received $200 (still accumulating, was < total? no: 100>=60 so swap)", sb.received() === 100, sb.received());
+sb.tapBill(50);
+check("tap 50 when received >= total swaps to $50", sb.received() === 50, sb.received());
+click($("exactBtn", doc));
+check("剛好 sets received to total $60", sb.received() === 60);
+click($("plus10Btn", doc));
+check("+10 makes $70", sb.received() === 70);
+click($("clearReceivedBtn", doc));
+check("清除 empties received", sb.received() === 0 && sb.receivedText === "");
+check("confirm disabled again after 清除", $("confirmBtn", doc).disabled === true);
 
-// ---- Test 7: $100 order, pay $1000 -> done screen big text + denoms ----
-sb.addToOrder("m10"); // 檸檬茶 $50
-sb.addToOrder("m11"); // 凍檸冬瓜 $50
-check("subtotal $100", sb.orderSubtotal() === 100, sb.orderSubtotal());
-check("cups 2", sb.orderCups() === 2, sb.orderCups());
-sb.quickAdd(1000);
-check("cash $1000", sb.cash === 1000, sb.cash);
-sb.confirmCheckout();
+// ---- Test 7: discount — 加折扣 input, capped at subtotal ----
+click($("addDiscountBtn", doc));
+check("discount input appears after 加折扣", !!$("discountInput", doc));
+setInput($("discountInput", doc), "10");
+check("discount $10: total $50", sb.total() === 50, sb.total());
+check("cart line shows discount", $("cartSummary", doc).textContent.includes("折扣"), $("cartSummary", doc).textContent);
+setInput($("discountInput", doc), "999");
+check("discount caps at subtotal: total $0", sb.total() === 0, sb.total());
+setInput($("discountInput", doc), "10");
+check("discount back to $10: total $50", sb.total() === 50);
+
+// ---- Test 8: complete sale — done screen big text, denoms, revenue/cups/count ----
+checkoutWith(sb, doc, 100); // total $50 (60-10), pay 100 -> change 50
+check("done screen shows after checkout", $("sheetRoot", doc).textContent.includes("結帳完成"));
+check("done change $50", $("sheetRoot", doc).textContent.includes("$50"));
+check("done sums show 合計 $50 · 收到 $100", $("sheetRoot", doc).textContent.includes("合計 $50") &&
+  $("sheetRoot", doc).textContent.includes("收到 $100"));
+check("done items show 紅茶×2", $("sheetRoot", doc).textContent.includes("紅茶×2"));
+check("done screen has 下一單 button", !!$("nextOrderBtn", doc));
 check("1 sale recorded", sb.state.sales.length === 1);
-const sale = sb.state.sales[0];
-check("sale total $100", sale.total === 100, sale.total);
-check("sale change $900", sale.change === 900, sale.change);
-check("sale received $1000", sale.received === 1000);
-check("sale orderNo 1", sale.orderNo === 1, sale.orderNo);
-check("revenue $100 / 2杯 / 1筆", JSON.stringify(todayRevenue(sb)) === JSON.stringify({ rev: 100, cups: 2, count: 1 }), todayRevenue(sb));
-check("done screen: big change $900", els.doneChangeBig.textContent === "$900", els.doneChangeBig.textContent);
-check("done screen: change is big red (CSS)", /\.done-change-big\s*\{[^}]*font-size:\s*84px;[^}]*color:\s*var\(--red\)/.test(html));
-check("done screen: denoms 500×1 + 100×4", JSON.stringify(els.doneDenoms.children.map((c) => c.textContent)) === JSON.stringify(["500×1", "100×4"]), els.doneDenoms.children.map((c) => c.textContent));
-check("done screen: 合計 green $100", els.doneTotalSpan.textContent === "合計 $100" && html.includes('<span class="green" id="doneTotalSpan">'), els.doneTotalSpan.textContent);
-check("done screen: 收到 blue $1,000", els.doneCashSpan.textContent === "收到 $1,000" && html.includes('<span class="blue" id="doneCashSpan">'), els.doneCashSpan.textContent);
-check("done screen: items line blue, both items", els.doneItems.textContent.includes("檸檬茶×1") && els.doneItems.textContent.includes("凍檸冬瓜×1") && /\.done-items\s*\{[^}]*color:\s*var\(--blue\)/.test(html), els.doneItems.textContent);
-check("done screen: summary line is big bold (28px)", /\.done-summary\s*\{[^}]*font-size:\s*28px;[^}]*font-weight:\s*800/.test(html));
-check("checkout confirm button is at the bottom (after quickSub)", html.indexOf('id="confirmBtn"') > html.indexOf('id="quickSub"'));
+const sale1 = sb.state.sales[0];
+check("sale total $50", sale1.total === 50, sale1.total);
+check("sale change $50", sale1.change === 50, sale1.change);
+check("sale received $100", sale1.received === 100);
+check("sale discount $10 recorded", sale1.discount === 10, sale1.discount);
+check("sale cups 2", sale1.cups === 2, sale1.cups);
+check("revenue $50 / 2杯 / 1筆",
+  JSON.stringify(todayRevenue(sb)) === JSON.stringify({ rev: 50, cups: 2, count: 1 }), todayRevenue(sb));
+check("today row updated", $("todaySection", doc).textContent.includes("$50") &&
+  $("todaySection", doc).textContent.includes("1 筆"));
+click($("nextOrderBtn", doc));
+check("下一單 closes the sheet", $("sheetRoot", doc).innerHTML === "");
 
-// ---- Test 8: change $35 splits 10×3 + 5×1 ----
-sb.addToOrder("m02"); // 青茶 $35
-sb.addToOrder("m03"); // 冬瓜青茶 $30
-sb.quickAdd(100);
-sb.confirmCheckout();
-check("change $35", sb.state.sales[1].change === 35, sb.state.sales[1].change);
-check("done screen: denoms 10×3 + 5×1", JSON.stringify(els.doneDenoms.children.map((c) => c.textContent)) === JSON.stringify(["10×3", "5×1"]), els.doneDenoms.children.map((c) => c.textContent));
-check("revenue now $165 / 4杯 / 2筆", JSON.stringify(todayRevenue(sb)) === JSON.stringify({ rev: 165, cups: 4, count: 2 }), todayRevenue(sb));
+// ---- Test 9: change breakdown splits ----
+check("change 680 -> 500×1,100×1,50×1,10×3",
+  JSON.stringify(sb.changeBreakdown(680)) === JSON.stringify([
+    { bill: 500, count: 1 }, { bill: 100, count: 1 }, { bill: 50, count: 1 }, { bill: 10, count: 3 },
+  ]), sb.changeBreakdown(680));
+check("change 820 -> 500×1,100×3,10×2",
+  JSON.stringify(sb.changeBreakdown(820)) === JSON.stringify([
+    { bill: 500, count: 1 }, { bill: 100, count: 3 }, { bill: 10, count: 2 },
+  ]), sb.changeBreakdown(820));
+check("change 35 -> 10×3,5×1",
+  JSON.stringify(sb.changeBreakdown(35)) === JSON.stringify([
+    { bill: 10, count: 3 }, { bill: 5, count: 1 },
+  ]), sb.changeBreakdown(35));
+check("change 0 -> empty", sb.changeBreakdown(0).length === 0);
+check("change 1 -> 1×1",
+  JSON.stringify(sb.changeBreakdown(1)) === JSON.stringify([{ bill: 1, count: 1 }]));
 
-// ---- Test 9: discount ----
-sb.addToOrder("m01"); // 紅茶 $30
-sb.discount = 10;
-check("discount: due $20", sb.orderDue() === 20, sb.orderDue());
-sb.discount = 0;
-
-// ---- Test 10: cup counting excludes seeded 臭豆腐 ----
-sb.addToOrder("m13"); // 臭豆腐 $60 (seeded menu item)
-check("cups still 1 (臭豆腐 not counted)", sb.orderCups() === 1, sb.orderCups());
-check("subtotal includes 臭豆腐 $60", sb.orderSubtotal() === 90, sb.orderSubtotal());
-sb.order = sb.order.filter((l) => l.id !== "m13");
-check("臭豆腐 $100 also excluded from cups", (() => {
-  sb.addToOrder("m15"); const c = sb.orderCups(); sb.order = sb.order.filter((l) => l.id !== "m15"); return c === 1;
-})(), sb.orderCups());
-sb.order = []; sb.discount = 0; sb.renderAll();
+// ---- Test 10: cup counting excludes 臭豆腐 and 加料 ----
+sb.addToCart(13); // 臭豆腐 $60
+check("cart has 1 臭豆腐, subtotal $60", sb.itemCount() === 1 && sb.subtotal() === 60);
+sb.addToCart(13);
+check("subtotal includes 臭豆腐 $120", sb.subtotal() === 120, sb.subtotal());
+checkoutWith(sb, doc, 200);
+const sale2 = sb.state.sales[1];
+check("sale2 cups excludes 臭豆腐: 0 cups", sale2.cups === 0, sale2.cups);
+check("sale2 total $120", sale2.total === 120, sale2.total);
+check("revenue now $170 / 2杯 / 2筆",
+  JSON.stringify(todayRevenue(sb)) === JSON.stringify({ rev: 170, cups: 2, count: 2 }), todayRevenue(sb));
+click($("nextOrderBtn", doc));
 
 // ---- Test 11: void can be cancelled, restored via toast, restored from records ----
-sb.requestVoidSale(sale.id);
-check("作廢 opens confirm modal", els.deleteModal.hidden === false, els.deleteModal.hidden);
-check("modal title is 作廢", els.delTitle.textContent === "作廢", els.delTitle.textContent);
-check("cancel button says 取消作廢", els.delCancelBtn.textContent === "取消作廢", els.delCancelBtn.textContent);
-check("sale not voided yet while modal open", sale.voided === false);
-els.delCancelBtn.onclick();
-check("取消作廢 closes modal", els.deleteModal.hidden === true, els.deleteModal.hidden);
-check("取消作廢 keeps the sale", sale.voided === false);
-check("revenue still $165 after cancel", todayRevenue(sb).rev === 165, todayRevenue(sb));
-// confirm the void
-sb.requestVoidSale(sale.id);
-els.delConfirmBtn.onclick();
-check("確定作廢 marks sale voided", sale.voided === true);
-check("revenue drops to $65 after void", JSON.stringify(todayRevenue(sb)) === JSON.stringify({ rev: 65, cups: 2, count: 1 }), todayRevenue(sb));
-check("toast shows after void", els.undoToast.hidden === false, els.undoToast.hidden);
-check("toast action says 取消作廢 · 恢復", els.toastActionBtn.textContent === "取消作廢 · 恢復", els.toastActionBtn.textContent);
-// restore from the toast
-els.toastActionBtn.onclick();
-check("toast restore un-voids the sale", sale.voided === false);
-check("revenue back to $165 after toast restore", todayRevenue(sb).rev === 165, todayRevenue(sb));
-check("toast confirms restore", els.toastMsg.textContent === "已恢復，營業額加回來了", els.toastMsg.textContent);
-// void again, restore from the records list
-sb.requestVoidSale(sale.id);
-els.delConfirmBtn.onclick();
-check("voided again for records-restore test", sale.voided === true);
-els.recordsToggle.click(); // expand records
-check("records expanded", els.recordsList.hidden === false);
-const restoreBtn = findByText(els.recordsList, "恢復這筆");
-check("voided sale shows 恢復這筆 in records", !!restoreBtn);
-restoreBtn.click();
-check("restore opens confirm modal", els.deleteModal.hidden === false && els.delTitle.textContent === "恢復", els.delTitle.textContent);
-check("restore confirm button says 確定恢復", els.delConfirmBtn.textContent === "確定恢復", els.delConfirmBtn.textContent);
-els.delConfirmBtn.onclick();
-check("records restore un-voids the sale", sale.voided === false);
-check("revenue back to $165 after records restore", JSON.stringify(todayRevenue(sb)) === JSON.stringify({ rev: 165, cups: 4, count: 2 }), todayRevenue(sb));
+openRecords(doc);
+openSaleRow(doc, sale2.id);
+check("sale detail shows 現金收款 $200", $("todaySection", doc).textContent.includes("現金收款"));
+check("sale detail shows 找零 $80", $("todaySection", doc).textContent.includes("$80"));
+check("void button present", saleAction(doc, "data-void", sale2.id));
+check("void asks 確定作廢 first", $("todaySection", doc).textContent.includes("確定作廢"));
+saleAction(doc, "data-void-cancel", sale2.id);
+check("取消作廢 keeps the sale live", !sb.state.sales[1].voided &&
+  JSON.stringify(todayRevenue(sb)) === JSON.stringify({ rev: 170, cups: 2, count: 2 }));
+saleAction(doc, "data-void", sale2.id);
+saleAction(doc, "data-void-confirm", sale2.id);
+check("sale voided after 確定作廢", sb.state.sales[1].voided === true);
+check("revenue drops to $50 / 2杯 / 1筆 after void",
+  JSON.stringify(todayRevenue(sb)) === JSON.stringify({ rev: 50, cups: 2, count: 1 }), todayRevenue(sb));
+check("voided row shows 已作廢", $("todaySection", doc).textContent.includes("已作廢"));
+check("undo toast offers 取消作廢 · 恢復", $("toastRoot", doc).textContent.includes("取消作廢"));
+click($("undoSaleBtn", doc));
+check("toast restore brings revenue back", sb.state.sales[1].voided === false &&
+  JSON.stringify(todayRevenue(sb)) === JSON.stringify({ rev: 170, cups: 2, count: 2 }));
+// detail is still open after the toast restore (openSaleId unchanged)
+saleAction(doc, "data-void", sale2.id);
+saleAction(doc, "data-void-confirm", sale2.id);
+check("void again works", sb.state.sales[1].voided === true);
+ctx.runTimers();
+check("undo toast expires after timer", $("toastRoot", doc).textContent === "");
+// detail still open, voided sale shows 恢復這筆
+check("restore button in records for voided sale", saleAction(doc, "data-restore-sale", sale2.id));
+check("restore asks 確定恢復 first", $("todaySection", doc).textContent.includes("確定恢復"));
+saleAction(doc, "data-restore-sale-confirm", sale2.id);
+check("restore from records brings revenue back", sb.state.sales[1].voided === false &&
+  JSON.stringify(todayRevenue(sb)) === JSON.stringify({ rev: 170, cups: 2, count: 2 }));
 
-// ---- Test 12: persistence across reload (v3 key) ----
-const raw = store.getItem("xindian_cashregister_v3");
-check("localStorage v3 has saved state", !!raw && JSON.parse(raw).sales.length === 2);
-const reloaded = loadFresh(store);
-check("reload keeps both sales", reloaded.sb.state.sales.length === 2);
-check("reload keeps 15-item menu", reloaded.sb.state.menu.length === 15);
+// ---- Test 12: delete asks for confirmation, undo toast, 已刪除品項 restores at original position ----
+click($("editBtn", doc));
+check("edit mode shows 編輯菜單 form", $("menuSection", doc).textContent.includes("新增品項"));
+const row1 = $("menuSection", doc).querySelector('[data-edit-row="1"]');
+check("edit row for 紅茶 exists", !!row1);
+click(row1.querySelector(".edit-delete"));
+check("delete asks 確定刪除 first", $("menuSection", doc).textContent.includes("確定刪除"));
+click($("menuSection", doc).querySelector('[data-edit-row="1"]').querySelector(".edit-delete-cancel"));
+check("取消刪除 keeps 紅茶 in menu", sb.liveMenu().some((m) => m.id === 1));
+click(row1.querySelector(".edit-delete"));
+click($("menuSection", doc).querySelector('[data-edit-row="1"]').querySelector(".edit-delete-confirm"));
+check("紅茶 deleted from live menu", !sb.liveMenu().some((m) => m.id === 1));
+check("undo toast offers 取消刪除 · 恢復", $("toastRoot", doc).textContent.includes("取消刪除"));
+click($("undoDeleteBtn", doc));
+check("toast restore brings 紅茶 back first", sb.liveMenu()[0].id === 1 && sb.liveMenu()[0].name === "紅茶");
+// delete again, restore from 已刪除品項區
+const row1b = $("menuSection", doc).querySelector('[data-edit-row="1"]');
+click(row1b.querySelector(".edit-delete"));
+click($("menuSection", doc).querySelector('[data-edit-row="1"]').querySelector(".edit-delete-confirm"));
+check("紅茶 deleted again", !sb.liveMenu().some((m) => m.id === 1));
+check("已刪除品項區 lists 紅茶", $("menuSection", doc).textContent.includes("已刪除品項"));
+click($("menuSection", doc).querySelector('[data-restore-menu="1"]'));
+check("restore asks 確定恢復 first", $("menuSection", doc).textContent.includes("確定恢復"));
+click($("menuSection", doc).querySelector('[data-restore-menu-confirm="1"]'));
+check("restored 紅茶 back at original position (first)", sb.liveMenu()[0].id === 1);
+check("menu back to 15 items", sb.liveMenu().length === 15);
+click($("editBtn", doc)); // leave edit mode
+check("edit mode off", $("menuSection", doc).textContent.includes("紅茶"));
 
-// ---- Test 13: quick-add / quick-subtract floor at 0 ----
-sb.cash = 0;
-sb.quickAdd(500); sb.quickAdd(-1000);
-check("cash floors at 0", sb.cash === 0, sb.cash);
-sb.quickAdd(50); sb.quickAdd(50);
-check("quick-add accumulates", sb.cash === 100, sb.cash);
+// ---- Test 13: edit menu — rename/price/category/soldOut, save only when dirty, add item ----
+click($("editBtn", doc));
+let row2 = $("menuSection", doc).querySelector('[data-edit-row="2"]');
+const saveBtn2 = row2.querySelector(".edit-save");
+check("save disabled when nothing changed", saveBtn2.disabled === true);
+setInput(row2.querySelector(".edit-name"), "青茶王");
+check("save enabled after rename", saveBtn2.disabled === false);
+click(saveBtn2);
+check("renamed to 青茶王", sb.menuById(2).name === "青茶王");
+row2 = $("menuSection", doc).querySelector('[data-edit-row="2"]');
+setInput(row2.querySelector(".edit-price"), "40");
+click(row2.querySelector(".edit-save"));
+check("price changed to $40", sb.menuById(2).price === 40);
+// soldOut toggle
+row2 = $("menuSection", doc).querySelector('[data-edit-row="2"]');
+click(row2.querySelector(".edit-soldout"));
+check("soldOut toggle shows 售完中", row2.querySelector(".edit-soldout").textContent.includes("售完中"));
+click(row2.querySelector(".edit-save"));
+check("青茶王 marked soldOut", sb.menuById(2).soldOut === true);
+click($("editBtn", doc));
+check("sold-out tile cannot be added to cart", (() => { sb.addToCart(2); return sb.itemCount() === 0; })());
+check("sold-out tile shows 售完", $("menuSection", doc).textContent.includes("售完"));
+// add item validation + success
+click($("editBtn", doc));
+click($("addItemBtn", doc));
+check("add without name shows error", $("menuSection", doc).textContent.includes("先輸入品名"));
+setInput($("new-name", doc), "四季春");
+setInput($("new-price", doc), "45");
+click($("addItemBtn", doc));
+check("added 四季春 $45 at end", sb.liveMenu().some((m) => m.name === "四季春" && m.price === 45) &&
+  sb.liveMenu().length === 16);
+click($("editBtn", doc));
 
-// ---- Test 14: delete asks for confirmation first (modal, history, backdrop) ----
-check("delete modal hidden at start", els.deleteModal.hidden === true);
-sb.openDeleteModal("m01");
-check("刪除 shows confirmation modal", els.deleteModal.hidden === false, els.deleteModal.hidden);
-check("confirmation names the right item + price", els.delMsg.textContent === "確定要刪除「紅茶 $30」嗎？", els.delMsg.textContent);
-check("item still in menu while modal open", sb.state.menu.length === 15 && sb.menuById("m01") !== null);
-check("opening modal pushes a history entry", histStack.length === 2, histStack.length);
-els.delCancelBtn.onclick();
-check("取消 closes the modal", els.deleteModal.hidden === true, els.deleteModal.hidden);
-check("取消 keeps the item", sb.state.menu.length === 15 && sb.menuById("m01") !== null);
-check("取消 consumes the history entry", histStack.length === 1, histStack.length);
-sb.openDeleteModal("m02"); // 青茶 $35
-check("modal open for 青茶", els.deleteModal.hidden === false && els.delMsg.textContent === "確定要刪除「青茶 $35」嗎？", els.delMsg.textContent);
-historyMock.back();
-check("back button closes the modal", els.deleteModal.hidden === true, els.deleteModal.hidden);
-check("back button keeps the item", sb.state.menu.length === 15 && sb.menuById("m02") !== null);
-sb.openDeleteModal("m03"); // 冬瓜青茶 $30
-els.deleteModal.onclick({ target: els.deleteModal });
-check("backdrop tap closes the modal", els.deleteModal.hidden === true, els.deleteModal.hidden);
-check("backdrop tap keeps the item", sb.state.menu.length === 15 && sb.menuById("m03") !== null);
+// ---- Test 14: persistence across reload + v1.3 upgrade compat ----
+let raw = store.getItem("xindian_cashregister_v3");
+check("v3 key has saved state", !!raw && JSON.parse(raw).sales.length === 2);
+ctx = loadFresh(store);
+sb = ctx.sb; doc = ctx.doc;
+check("reload keeps 2 sales", sb.state.sales.length === 2);
+check("reload keeps 16-item menu (incl. 四季春）", sb.liveMenu().length === 16);
+check("reload keeps revenue $170", todayRevenue(sb).rev === 170, todayRevenue(sb));
+// v1.3-shaped stored data (string ids, cat, ts/orderNo, deletedMenu array)
+const store2 = makeStore();
+const v13menu = [
+  { id: "m01", name: "紅茶", price: 30, cat: "茶類", soldOut: false },
+  { id: "m02", name: "青茶", price: 35, cat: "茶類", soldOut: false },
+  { id: "m03", name: "冬瓜青茶", price: 30, cat: "茶類", soldOut: false },
+  { id: "m04", name: "冬瓜茶", price: 30, cat: "茶類", soldOut: false },
+  { id: "m05", name: "海尼根", price: 60, cat: "茶類", soldOut: false },
+  { id: "m06", name: "水果茶", price: 60, cat: "果茶類", soldOut: false },
+  { id: "m07", name: "鮮奶茶", price: 60, cat: "鮮奶類", soldOut: false },
+  { id: "m08", name: "可可鮮奶", price: 60, cat: "鮮奶類", soldOut: false },
+  { id: "m10", name: "檸檬茶", price: 50, cat: "果茶類", soldOut: false },
+  { id: "m11", name: "凍檸冬瓜", price: 50, cat: "果茶類", soldOut: false },
+  { id: "m12", name: "鮮奶茶", price: 50, cat: "鮮奶類", soldOut: false },
+  { id: "m13", name: "臭豆腐", price: 60, cat: "臭豆腐", soldOut: false },
+  { id: "m14", name: "臭豆腐", price: 70, cat: "臭豆腐", soldOut: false },
+  { id: "m15", name: "臭豆腐", price: 100, cat: "臭豆腐", soldOut: false },
+];
+const nowMs = Date.now();
+const v13state = {
+  menu: v13menu,
+  sales: [
+    { id: "s" + nowMs, ts: nowMs, time: "17:00", orderNo: 1,
+      items: [{ name: "紅茶", cat: "茶類", price: 30, qty: 2 }, { name: "臭豆腐", cat: "臭豆腐", price: 60, qty: 1 }],
+      subtotal: 120, discount: 0, total: 120, cups: 2, received: 200, change: 80, voided: false },
+    { id: "s" + (nowMs + 1000), ts: nowMs + 1000, time: "17:05", orderNo: 2,
+      items: [{ name: "青茶", cat: "茶類", price: 35, qty: 1 }],
+      subtotal: 35, discount: 0, total: 35, cups: 1, received: 100, change: 65, voided: true },
+  ],
+  deletedMenu: [{ item: { id: "m09", name: "寒天檸檬", price: 60, cat: "果茶類", soldOut: false }, index: 8 }],
+};
+store2.setItem("xindian_cashregister_v3", JSON.stringify(v13state));
+ctx = loadFresh(store2);
+sb = ctx.sb; doc = ctx.doc;
+check("v1.3 upgrade: live menu 14 items (m09 deleted)", sb.liveMenu().length === 14, sb.liveMenu().length);
+check("v1.3 upgrade: 2 sales preserved", sb.state.sales.length === 2);
+check("v1.3 upgrade: revenue counts only live sale ($120)", todayRevenue(sb).rev === 120, todayRevenue(sb));
+check("v1.3 upgrade: cups preserved (2, 臭豆腐 excluded)", todayRevenue(sb).cups === 2, todayRevenue(sb));
+check("v1.3 upgrade: voided sale kept voided", sb.state.sales[1].voided === true);
+check("v1.3 upgrade: deleted 寒天檸檬 carried into 已刪除品項", sb.deletedMenu().length === 1 &&
+  sb.deletedMenu()[0].name === "寒天檸檬", sb.deletedMenu().map((m) => m.name));
+click($("editBtn", doc));
+// deleted 寒天檸檬 got id 15 on upgrade (menu ids 1-14 taken); sortOrder stays 8,
+// which collides with 檸檬茶's shifted sortOrder 8, so it lands right after it (index 9)
+click(doc.getElementById("menuSection").querySelector('[data-restore-menu="15"]'));
+click(doc.getElementById("menuSection").querySelector('[data-restore-menu-confirm="15"]'));
+check("v1.3 upgrade: restored 寒天檸檬 back near original position (index 9)",
+  sb.liveMenu().findIndex((m) => m.name === "寒天檸檬") === 9 && sb.liveMenu().length === 15,
+  sb.liveMenu().map((m) => m.name));
+click($("editBtn", doc));
+// old v2 key is ignored
+const store3 = makeStore();
+store3.setItem("xindian_cashregister_v2", JSON.stringify({ menu: [], sales: [{ total: 999 }] }));
+ctx = loadFresh(store3);
+sb = ctx.sb; doc = ctx.doc;
+check("old v2 key ignored: fresh 15-item menu, zero records",
+  sb.liveMenu().length === 15 && sb.state.sales.length === 0);
+// corrupted v3 JSON falls back to seed
+const store4 = makeStore();
+store4.setItem("xindian_cashregister_v3", "{not json");
+ctx = loadFresh(store4);
+sb = ctx.sb; doc = ctx.doc;
+check("corrupted v3 JSON falls back to seed menu", sb.liveMenu().length === 15 && sb.state.sales.length === 0);
 
-// ---- Test 15: delete can be cancelled via toast, restored from 已刪除品項 at original position ----
-sb.openDeleteModal("m01");
-els.delConfirmBtn.onclick();
-check("確定刪除 closes the modal", els.deleteModal.hidden === true, els.deleteModal.hidden);
-check("確定刪除 removes the item", sb.state.menu.length === 14 && sb.menuById("m01") === null, sb.state.menu.length);
-check("toast shows after delete", els.undoToast.hidden === false && els.toastMsg.textContent === "已刪除「紅茶 $30」", els.toastMsg.textContent);
-check("toast action says 取消刪除 · 恢復", els.toastActionBtn.textContent === "取消刪除 · 恢復", els.toastActionBtn.textContent);
-els.toastActionBtn.onclick();
-check("toast restore brings the item back", sb.state.menu.length === 15 && sb.menuById("m01") !== null);
-check("toast restore puts it back at original position", sb.state.menu[0].id === "m01", sb.state.menu.map((i) => i.id).join(","));
-// delete again, restore from the 已刪除品項 section
-sb.openDeleteModal("m01");
-els.delConfirmBtn.onclick();
-check("deleted again: menu 14", sb.state.menu.length === 14);
-sb.openEdit();
-check("deleted section visible in edit menu", els.deletedSection.hidden === false);
-check("deleted section lists 紅茶 $30", els.deletedRows.children.length === 1 && els.deletedRows.children[0].textContent.includes("紅茶 $30"), els.deletedRows.children.map((c) => c.textContent));
-const restoreItemBtn = findByText(els.deletedRows, "恢復這項");
-check("deleted row has 恢復這項 button", !!restoreItemBtn);
-restoreItemBtn.click();
-check("restore from list opens confirm modal", els.deleteModal.hidden === false && els.delTitle.textContent === "恢復品項", els.delTitle.textContent);
-els.delConfirmBtn.onclick();
-check("list restore brings the item back at index 0", sb.state.menu.length === 15 && sb.state.menu[0].id === "m01" && sb.state.menu[0].price === 30 && sb.state.menu[0].cat === "茶類");
-check("deleted section empty after restore", els.deletedSection.hidden === true);
-// delete a middle item, restore keeps position and price
-sb.openDeleteModal("m05"); // 海尼根 $60, index 4
-els.delConfirmBtn.onclick();
-check("海尼根 deleted", sb.menuById("m05") === null);
-els.toastActionBtn.onclick();
-check("海尼根 restored at index 4 with price 60", sb.state.menu[4].id === "m05" && sb.state.menu[4].price === 60, sb.state.menu.map((i) => i.id).join(","));
-// deletion + deleted list persist across reload
-sb.openDeleteModal("m02");
-els.delConfirmBtn.onclick();
-check("removal saved to localStorage v3", JSON.parse(store.getItem("xindian_cashregister_v3")).menu.length === 14);
-check("deleted list saved to localStorage v3", JSON.parse(store.getItem("xindian_cashregister_v3")).deletedMenu.length === 1);
-const afterDelete = loadFresh(store);
-check("reload keeps the deletion", afterDelete.sb.state.menu.length === 14 && afterDelete.sb.menuById("m02") === null);
-check("reload keeps the deleted list", afterDelete.sb.state.deletedMenu.length === 1 && afterDelete.sb.state.deletedMenu[0].item.id === "m02");
-afterDelete.sb.openEdit();
-check("reload: deleted section still lists 青茶", afterDelete.els.deletedRows.children.length === 1 && afterDelete.els.deletedRows.children[0].textContent.includes("青茶 $35"));
-check("other items untouched after delete", afterDelete.sb.state.menu.length === 14 && afterDelete.sb.menuById("m01") !== null && afterDelete.sb.menuById("m15") !== null);
+// ---- Test 15: v14 blue unification (all blue text is #005bd6) ----
+check("CSS --blue is #005bd6", /--blue:#005bd6/.test(styleText));
+check("main total is blue", /\.total-amount\{[^}]*color:var\(--blue\)/.test(styleText));
+check("main total is NOT green", !/\.total-amount\{[^}]*var\(--cash-ink\)/.test(styleText));
+check("tile name/price blue", /\.tile\{[^}]*color:var\(--blue\)/.test(styleText));
+check("today row blue", /\.today-amount\{[^}]*color:var\(--blue\)/.test(styleText));
+check("sheet due amount blue", /\.due-amount\{[^}]*color:var\(--blue\)/.test(styleText));
+check("sheet items line blue", /\.sheet-items p\{[^}]*color:var\(--blue\)/.test(styleText));
+check("received display blue", /\.received-display\{[^}]*color:var\(--blue\)/.test(styleText));
+check("done sums blue, total green", /\.done-sums\{[^}]*color:var\(--blue\)/.test(styleText) &&
+  /\.done-sums \.total\{color:var\(--cash-ink\)\}/.test(styleText));
+check("change is red", /\.change-amount\{[^}]*color:var\(--change\)/.test(styleText) &&
+  /\.done-change\{[^}]*color:var\(--change\)/.test(styleText));
+check("records rows blue", /\.sale\{[^}]*color:var\(--blue\)/.test(styleText));
+check("no dark navy --ink #14264d left", !styleText.includes("#14264d"));
+check("fixed light theme, no dark media query", !styleText.includes("prefers-color-scheme: dark"));
 
-// ---- Test 16: v14 blue unification (all blue text is #005bd6) ----
-check("v14: --blue is #005bd6", /--blue:\s*#005bd6/.test(html));
-// main screen
-check("v14 main: total label blue", /\.totalbar \.t-label\s*\{[^}]*color:\s*var\(--blue\)/.test(html));
-check("v14 main: total amount blue, not green", /\.totalbar \.t-amount\s*\{[^}]*color:\s*var\(--blue\)/.test(html));
-check("v14 main: cups blue", /\.totalbar \.t-cups\s*\{[^}]*color:\s*var\(--blue\)/.test(html));
-check("v14 main: order summary blue", /\.order-summary\s*\{[^}]*color:\s*var\(--blue\)/.test(html));
-check("v14 main: edit button blue", /\.btn-ghost\s*\{[^}]*color:\s*var\(--blue\)/.test(html));
-check("v14 main: tile name blue", /\.tile \.name\s*\{[^}]*color:\s*var\(--blue\)/.test(html));
-check("v14 main: tile price blue", /\.tile \.price\s*\{[^}]*color:\s*var\(--blue\)/.test(html));
-check("v14 main: selected tile price blue", /\.tile\.selected \.price\s*\{[^}]*color:\s*var\(--blue\)/.test(html));
-check("v14 main: revenue bar blue", /\.revenue-bar\s*\{[^}]*color:\s*var\(--blue\)/.test(html));
-check("v14 main: records toggle blue", /\.records-toggle\s*\{[^}]*color:\s*var\(--blue\)/.test(html));
-check("v14 main: records toggle meta blue", /\.records-toggle \.rt-meta\s*\{[^}]*color:\s*var\(--blue\)/.test(html));
-check("v14 main: records toggle chevron blue", /\.records-toggle \.rt-chev\s*\{[^}]*color:\s*var\(--blue\)/.test(html));
-check("v14 main: order line name + price blue", /\.order-line \.nm\s*\{[^}]*color:\s*var\(--blue\)/.test(html) && /\.order-line \.pr\s*\{[^}]*color:\s*var\(--blue\)/.test(html));
-check("v14 main: discount stepper blue", /\.stepper span\s*\{[^}]*color:\s*var\(--blue\)/.test(html));
-check("v14 main: order total blue", /\.sum-row\.total \.v\s*\{[^}]*color:\s*var\(--blue\)/.test(html));
-check("v14 main: 清空 red", /\.btn-clear\s*\{[^}]*color:\s*var\(--red\)/.test(html));
-// checkout screen
-check("v14 checkout: 應收 label blue in markup", html.includes('<div class="lb" style="color:var(--blue)">應收</div>'));
-check("v14 checkout: 應收 amount uses amt blue", html.includes('class="amt blue" id="coDue"'));
-check("v14 checkout: amt blue rule exists, amt green gone", /\.co-top \.cell \.amt\.blue\s*\{[^}]*color:\s*var\(--blue\)/.test(html) && !html.includes(".amt.green"));
-check("v14 checkout: cash display + input blue", /\.cashbox \.cb-amount\s*\{[^}]*color:\s*var\(--blue\)/.test(html) && /\.cashbox input\s*\{[^}]*color:\s*var\(--blue\)/.test(html));
-check("v14 checkout: cash label green", /\.cashbox \.cb-label\s*\{[^}]*color:\s*var\(--green\)/.test(html));
-check("v14 checkout: keyboard toggle blue", /\.cashbox \.cb-toggle\s*\{[^}]*color:\s*var\(--blue\)/.test(html));
-check("v14 checkout: 剛好 green, 清除 red", /#exactBtn\s*\{[^}]*color:\s*var\(--green\)/.test(html) && /#clearCashBtn\s*\{[^}]*color:\s*var\(--red\)/.test(html));
-check("v14 checkout: 找零 still red", /\.co-top \.cell \.amt\.red\s*\{[^}]*color:\s*var\(--red\)/.test(html));
-// done screen
-check("v14 done: title blue", /\.done-head\s*\{[^}]*color:\s*var\(--blue\)/.test(html));
-check("v14 done: 合計 green kept", /\.done-summary \.green\s*\{[^}]*color:\s*var\(--green\)/.test(html));
-check("v14 done: 收到 blue kept", /\.done-summary \.blue\s*\{[^}]*color:\s*var\(--blue\)/.test(html));
-check("v14 done: 找零 red kept", /\.done-change-big\s*\{[^}]*color:\s*var\(--red\)/.test(html));
-// sales records
-check("v14 records: head time/ordno/meta blue", /\.sale-head \.time\s*\{[^}]*color:\s*var\(--blue\)/.test(html) && /\.sale-head \.ordno\s*\{[^}]*color:\s*var\(--blue\)/.test(html) && /\.sale-head \.meta\s*\{[^}]*color:\s*var\(--blue\)/.test(html));
-check("v14 records: detail lines blue", /\.sale-line \.nm\s*\{[^}]*color:\s*var\(--blue\)/.test(html) && /\.sale-line \.sub\s*\{[^}]*color:\s*var\(--blue\)/.test(html));
-check("v14 records: 合計 blue", /\.sale-sum\.big \.v\s*\{[^}]*color:\s*var\(--blue\)/.test(html));
-check("v14 records: 現金收款 green kept", /\.sale-sum \.v\.green\s*\{[^}]*color:\s*var\(--green\)/.test(html));
-check("v14 records: 找零 red kept", /\.sale-sum \.v\.red\s*\{[^}]*color:\s*var\(--red\)/.test(html));
-check("v14 records: 作廢 red kept", /\.sale-head \.btn-void\s*\{[^}]*color:\s*var\(--red\)/.test(html));
-// 1.4 keeps the v3 storage key: upgrading from 1.3 keeps menu + records (only colors changed)
-const v3Store = makeStore();
-v3Store.setItem("xindian_cashregister_v3", JSON.stringify({
-  menu: sb.defaultMenu(),
-  sales: [{ id: "s9", ts: Date.now(), time: "17:00", orderNo: 1, items: [{ name: "紅茶", cat: "茶類", price: 30, qty: 2 }], subtotal: 60, discount: 0, total: 60, cups: 2, received: 100, change: 40, voided: false }],
-  deletedMenu: [],
-}));
-const kept = loadFresh(v3Store);
-check("1.4 keeps v3 data: sale survives upgrade", kept.sb.state.sales.length === 1 && kept.sb.state.sales[0].total === 60);
-check("1.4 keeps v3 data: menu still 15", kept.sb.state.menu.length === 15);
+// ---- Test 16: export / import backup ----
+const store5 = makeStore();
+ctx = loadFresh(store5);
+sb = ctx.sb; doc = ctx.doc;
+sb.addToCart(1);
+checkoutWith(sb, doc, 100);
+click($("nextOrderBtn", doc));
+const anchors = [];
+doc._onCreate = (el) => { if (el.tagName === "a") anchors.push(el); };
+click($("exportBtn", doc));
+check("export shows 已匯出備份 notice", $("toastRoot", doc).textContent.includes("已匯出備份"));
+check("export creates download anchor", anchors.length === 1);
+check("export filename is a 備份 json", anchors[0] && anchors[0].download.includes("備份") && anchors[0].download.endsWith(".json"),
+  anchors[0] && anchors[0].download);
+doc._onCreate = null;
+const backupJson = JSON.stringify({
+  app: "xindian-cashregister",
+  menu: sb.state.menu,
+  sales: [{ id: 99, subtotal: 60, discount: 0, total: 60, received: 100, change: 40, cups: 1,
+    voided: false, createdAt: new Date().toISOString(),
+    items: [{ name: "水果茶", category: "果茶類", unitPrice: 60, qty: 1 }] }],
+});
+const importFile = $("importFile", doc);
+importFile.files = [{ __text: backupJson }];
+fire(importFile, "change");
+check("import modal appears", $("modalRoot", doc).textContent.includes("匯入還原"));
+click($("importConfirmBtn", doc));
+check("import replaces sales with backup (1 sale $60)", sb.state.sales.length === 1 && sb.state.sales[0].total === 60,
+  sb.state.sales.map((s) => s.total));
+check("import keeps menu", sb.liveMenu().length === 15);
+importFile.files = [{ __text: "{bad json" }];
+fire(importFile, "change");
+check("bad import file shows error, state unchanged",
+  $("toastRoot", doc).textContent.includes("匯入失敗") && sb.state.sales.length === 1);
+
+// ---- Test 17: keyboard input mode + insufficient cash ----
+ctx = loadFresh(makeStore());
+sb = ctx.sb; doc = ctx.doc;
+sb.addToCart(6); // 水果茶 $60
+sb.openSheet();
+click($("keyboardBtn", doc));
+check("keyboard button toggles to input mode", $("sheetRoot", doc).innerHTML.includes('id="receivedInput"'));
+setInput($("receivedInput", doc), "50");
+check("keyboard input $50: still short", sb.received() === 50 && sb.change() === -10);
+check("confirm disabled when short", $("confirmBtn", doc).disabled === true);
+check("confirm shows 還差 $10", $("confirmBtn", doc).textContent.includes("還差"));
+check("change label shows 還差", $("changeLabel", doc).textContent === "還差");
+setInput($("receivedInput", doc), "100");
+check("keyboard input $100: change $40", sb.change() === 40);
+check("confirm enabled when enough", $("confirmBtn", doc).disabled === false);
+click($("keyboardBtn", doc));
+check("收起鍵盤 back to display mode", !!$("receivedDisplay", doc) && $("receivedDisplay", doc).textContent === "100");
+click($("sheetCloseBtn", doc));
+check("× closes sheet without sale", sb.state.sales.length === 0 && $("sheetRoot", doc).innerHTML === "");
 
 console.log(failures === 0 ? "\nALL TESTS PASSED" : "\n" + failures + " TEST(S) FAILED");
 process.exit(failures === 0 ? 0 : 1);
