@@ -3,35 +3,24 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
 <title>新店收銀機</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   :root {
+    color-scheme: light;
     --yellow: #ffd200;
-    --yellow-deep: #f0bd00;
+    --yellow-deep: #e0a800;
     --ink: #14264d;
-    --bg: #fffbe6;
+    --bg: #dcecfb;
     --surface: #ffffff;
-    --surface2: #fff3bf;
+    --surface2: #eef4fc;
     --green: #0d8a3b;
     --red: #d40000;
-    --muted: #6b7280;
-    --border: #e8dd9a;
+    --blue: #1450c8;
+    --muted: #5b6b8c;
+    --border: #bcd3ee;
     --shadow: rgba(20, 38, 77, .12);
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --yellow: #ffd200;
-      --ink: #f5f7fa;
-      --bg: #0d1b2e;
-      --surface: #16263f;
-      --surface2: #1d3252;
-      --green: #2ee06a;
-      --red: #ff3b30;
-      --muted: #9fb0c8;
-      --border: #2a4066;
-      --shadow: rgba(0, 0, 0, .35);
-    }
   }
   html, body { background: var(--bg); color: var(--ink); }
   body { font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif; }
@@ -46,6 +35,9 @@
   .btn-checkout { background: var(--yellow); color: #14264d; border: none; border-radius: 12px; font-size: 22px; font-weight: 800; padding: 14px 22px; cursor: pointer; box-shadow: 0 2px 6px var(--shadow); }
   .btn-checkout:disabled { opacity: .45; cursor: default; box-shadow: none; }
 
+  .order-summary { margin: 10px 14px 0; background: var(--surface); border: 1.5px solid var(--border); border-radius: 12px; padding: 10px 14px; font-size: 16px; font-weight: 700; overflow-wrap: break-word; cursor: pointer; }
+  .order-summary .hint { color: var(--muted); font-size: 13px; font-weight: 400; }
+
   .menu-head { display: flex; justify-content: flex-end; padding: 12px 14px 0; }
   .btn-ghost { background: transparent; border: 1.5px solid var(--border); color: var(--ink); border-radius: 999px; padding: 7px 16px; font-size: 15px; cursor: pointer; }
 
@@ -53,7 +45,11 @@
   .tile { background: var(--surface); border: 1.5px solid var(--border); border-radius: 14px; padding: 16px 6px 14px; text-align: center; cursor: pointer; box-shadow: 0 1px 3px var(--shadow); }
   .tile .name { font-size: 19px; font-weight: 700; line-height: 1.25; overflow-wrap: break-word; }
   .tile .price { font-size: 16px; color: var(--muted); margin-top: 6px; }
-  .tile .qty-badge { display: inline-block; background: var(--yellow); color: #14264d; border-radius: 999px; min-width: 26px; padding: 2px 8px; font-size: 14px; font-weight: 800; margin-top: 6px; }
+  .tile.selected { background: var(--yellow); border-color: var(--yellow-deep); }
+  .tile.selected .price { color: #14264d; }
+  .tile-stepper { display: flex; align-items: center; justify-content: center; gap: 4px; margin-top: 8px; }
+  .tile-stepper button { width: 30px; height: 30px; border-radius: 8px; border: 1.5px solid rgba(20, 38, 77, .35); background: #fff; color: #14264d; font-size: 18px; font-weight: 800; cursor: pointer; }
+  .tile-stepper span { min-width: 34px; text-align: center; font-size: 16px; font-weight: 800; color: #14264d; }
   .tile.soldout { opacity: .45; cursor: default; }
   .tile.soldout .name::after { content: "（售完）"; font-size: 13px; color: var(--red); }
 
@@ -78,7 +74,9 @@
   .revenue-bar .rb-meta { font-size: 16px; font-weight: 700; margin-left: auto; }
 
   .records { padding: 6px 0; }
-  .records h2 { font-size: 17px; padding: 10px 16px 2px; }
+  .records-toggle { display: flex; justify-content: space-between; align-items: center; margin: 6px 14px 0; background: var(--surface); border: 1.5px solid var(--border); border-radius: 12px; padding: 12px 14px; font-size: 17px; font-weight: 800; cursor: pointer; }
+  .records-toggle .rt-meta { font-size: 15px; font-weight: 700; color: var(--muted); }
+  .records-toggle .rt-chev { color: var(--muted); }
   .empty-note { text-align: center; color: var(--muted); padding: 18px 0 8px; font-size: 15px; }
   .sale-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
   .sale-head .time { font-size: 14px; color: var(--muted); }
@@ -100,6 +98,8 @@
   .sale-sum .v.red { color: var(--red); }
   .sale-sum.big { font-size: 17px; font-weight: 800; border-top: 1px solid var(--border); margin-top: 4px; padding-top: 8px; }
   .sale-sum.big .v { color: var(--green); }
+  .sale-restore-row { display: flex; justify-content: flex-end; padding-top: 8px; }
+  .btn-restore { background: var(--yellow); color: #14264d; border: none; border-radius: 999px; padding: 6px 14px; font-size: 14px; font-weight: 800; cursor: pointer; }
 
   .overlay { position: fixed; inset: 0; z-index: 50; background: var(--bg); overflow-y: auto; }
   .overlay-inner { max-width: 560px; margin: 0 auto; padding-bottom: 32px; }
@@ -109,9 +109,6 @@
   .co-top .cell .amt { font-size: 30px; font-weight: 800; line-height: 1.15; }
   .co-top .cell .amt.green { color: var(--green); }
   .co-top .cell .amt.red { color: var(--red); }
-  .co-top .btn-confirm { flex: 1.2; background: var(--yellow); color: #14264d; border: none; border-radius: 12px; font-size: 18px; font-weight: 800; padding: 8px; cursor: pointer; line-height: 1.25; }
-  .co-top .btn-confirm small { display: block; font-size: 13px; font-weight: 700; }
-  .co-top .btn-confirm:disabled { opacity: .5; cursor: default; }
   .co-sub { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; font-size: 16px; }
   .co-sub .cashrecv { color: var(--green); font-weight: 700; }
   .btn-cancel { background: transparent; border: 1.5px solid var(--border); color: var(--ink); border-radius: 999px; padding: 6px 14px; font-size: 15px; cursor: pointer; }
@@ -127,15 +124,19 @@
   .quick-row button { flex: 1; border-radius: 12px; padding: 12px 0; font-size: 17px; font-weight: 800; cursor: pointer; border: none; }
   .quick-add button { background: var(--green); color: #fff; }
   .quick-sub button { background: var(--surface2); color: var(--ink); border: 1.5px solid var(--border); }
-  @media (prefers-color-scheme: dark) {
-    .quick-add button { background: #1d9e4b; }
-  }
-  .done-trio { display: flex; gap: 8px; padding: 14px; }
-  .done-trio .cell { flex: 1; text-align: center; background: var(--surface); border: 1.5px solid var(--border); border-radius: 14px; padding: 14px 4px; }
-  .done-trio .cell .lb { font-size: 15px; font-weight: 800; }
-  .done-trio .cell .amt { font-size: 28px; font-weight: 800; margin-top: 4px; }
-  .done-trio .cell .amt.green { color: var(--green); }
-  .done-trio .cell .amt.red { color: var(--red); }
+  .btn-confirm-big { width: 100%; background: var(--yellow); color: #14264d; border: none; border-radius: 12px; font-size: 22px; font-weight: 800; padding: 16px; cursor: pointer; line-height: 1.25; }
+  .btn-confirm-big small { display: block; font-size: 14px; font-weight: 700; }
+  .btn-confirm-big:disabled { opacity: .5; cursor: default; }
+
+  .done-head { text-align: center; font-size: 22px; font-weight: 800; color: var(--muted); padding: 20px 0 2px; }
+  .done-change-label { text-align: center; font-size: 26px; font-weight: 800; color: var(--red); margin-top: 12px; }
+  .done-change-big { text-align: center; font-size: 84px; font-weight: 800; color: var(--red); line-height: 1.1; }
+  .denom-chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; padding: 10px 14px; }
+  .denom-chip { background: var(--surface2); border: 1.5px solid var(--border); color: var(--red); border-radius: 999px; padding: 6px 14px; font-size: 18px; font-weight: 800; }
+  .done-summary { text-align: center; font-size: 28px; font-weight: 800; padding: 10px 14px; overflow-wrap: break-word; }
+  .done-summary .green { color: var(--green); }
+  .done-summary .blue { color: var(--blue); }
+  .done-items { text-align: center; font-size: 21px; font-weight: 700; color: var(--blue); padding: 4px 16px 14px; overflow-wrap: break-word; line-height: 1.6; }
   .done-top { padding: 12px 14px 0; }
   .btn-next { width: 100%; background: var(--yellow); color: #14264d; border: none; border-radius: 12px; font-size: 20px; font-weight: 800; padding: 14px; cursor: pointer; }
 
@@ -150,6 +151,9 @@
   .btn-add { display: block; margin: 12px 14px; width: calc(100% - 28px); background: var(--yellow); color: #14264d; border: none; border-radius: 12px; font-size: 17px; font-weight: 800; padding: 12px; cursor: pointer; }
   .edit-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px 4px; }
   .edit-head h2 { font-size: 19px; }
+  .deleted-head { font-size: 17px; padding: 16px 16px 4px; color: var(--muted); }
+  .deleted-row { display: flex; align-items: center; gap: 8px; background: var(--surface); border: 1.5px dashed var(--border); border-radius: 12px; margin: 8px 14px; padding: 10px 12px; font-size: 16px; }
+  .deleted-row .nm { flex: 1; overflow-wrap: break-word; }
 
   .del-backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(20, 38, 77, .45); display: flex; align-items: center; justify-content: center; padding: 20px; }
   .del-backdrop[hidden] { display: none; }
@@ -160,6 +164,12 @@
   .del-btns button { flex: 1; border-radius: 12px; padding: 12px; font-size: 17px; font-weight: 800; cursor: pointer; }
   .btn-del-cancel { background: var(--surface); border: 1.5px solid var(--border); color: var(--ink); }
   .btn-del-confirm { background: var(--red); border: none; color: #fff; }
+
+  .toast { position: fixed; left: 12px; right: 12px; bottom: 16px; z-index: 70; background: #14264d; color: #fff; border-radius: 14px; padding: 12px 14px; display: flex; gap: 10px; align-items: center; box-shadow: 0 6px 20px rgba(20, 38, 77, .35); }
+  .toast[hidden] { display: none; }
+  .toast .toast-msg { flex: 1; font-size: 16px; overflow-wrap: break-word; }
+  .toast-action { background: var(--yellow); color: #14264d; border: none; border-radius: 999px; padding: 8px 14px; font-size: 15px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+  .toast-close { background: transparent; border: none; color: #fff; font-size: 20px; cursor: pointer; padding: 4px 8px; }
 </style>
 </head>
 <body>
@@ -172,6 +182,7 @@
     </div>
     <button class="btn-checkout" id="checkoutBtn">收款結帳</button>
   </div>
+  <div class="order-summary" id="orderSummary" hidden></div>
   <div class="menu-head"><button class="btn-ghost" id="editMenuBtn">編輯菜單</button></div>
   <main class="grid" id="menuGrid"></main>
 
@@ -189,9 +200,13 @@
   </div>
 
   <section class="records">
-    <h2>今日銷售紀錄（<span id="recCount">0</span> 筆）</h2>
-    <div id="recordsList"></div>
-    <p class="empty-note" id="noRecords">今天還沒有結帳紀錄</p>
+    <div class="records-toggle" id="recordsToggle">
+      <span>今日</span>
+      <span class="rt-meta" id="recordsToggleMeta">0筆 · $0</span>
+      <span class="rt-chev" id="recordsChevron">▸</span>
+    </div>
+    <div id="recordsList" hidden></div>
+    <p class="empty-note" id="noRecords" hidden>今天還沒有結帳紀錄</p>
   </section>
 </div>
 
@@ -200,7 +215,6 @@
     <div class="co-top">
       <div class="cell"><div class="lb" style="color:var(--green)">應收</div><div class="amt green" id="coDue">$0</div></div>
       <div class="cell"><div class="lb" style="color:var(--red)">找零</div><div class="amt red" id="coChange">$0</div></div>
-      <button class="btn-confirm" id="confirmBtn">確認結帳<small id="confirmSub"></small></button>
     </div>
     <div class="co-sub">
       <span><span id="coCups">0杯</span> · <span class="cashrecv" id="coCashRecv">現金收 $0</span></span>
@@ -221,18 +235,19 @@
     <div class="quick-row quick-add" id="quickAdd"></div>
     <div class="quick-label">快捷減錢</div>
     <div class="quick-row quick-sub" id="quickSub"></div>
+    <div style="padding: 6px 14px 18px;"><button class="btn-confirm-big" id="confirmBtn">確認結帳<small id="confirmSub"></small></button></div>
   </div>
 </div>
 
 <div class="overlay" id="doneScreen" hidden>
   <div class="overlay-inner">
+    <div class="done-head">結帳完成</div>
+    <div class="done-change-label">找零</div>
+    <div class="done-change-big" id="doneChangeBig">$0</div>
+    <div class="denom-chips" id="doneDenoms"></div>
+    <div class="done-summary"><span class="green" id="doneTotalSpan">$0</span><span> · </span><span class="blue" id="doneCashSpan">$0</span></div>
+    <div class="done-items" id="doneItems"></div>
     <div class="done-top"><button class="btn-next" id="nextOrderBtn">下一單</button></div>
-    <div class="done-trio">
-      <div class="cell"><div class="lb" style="color:var(--green)">合計</div><div class="amt green" id="doneTotal">$0</div></div>
-      <div class="cell"><div class="lb" style="color:var(--green)">現金收</div><div class="amt green" id="doneCash">$0</div></div>
-      <div class="cell"><div class="lb" style="color:var(--red)">找零</div><div class="amt red" id="doneChange">$0</div></div>
-    </div>
-    <div class="card"><div id="doneLines"></div></div>
   </div>
 </div>
 
@@ -241,12 +256,16 @@
     <div class="edit-head"><h2>編輯菜單</h2><button class="btn-cancel" id="closeEditBtn">完成</button></div>
     <div id="editRows"></div>
     <button class="btn-add" id="addItemBtn">新增品項</button>
+    <div id="deletedSection" hidden>
+      <h3 class="deleted-head">已刪除品項</h3>
+      <div id="deletedRows"></div>
+    </div>
   </div>
 </div>
 
 <div class="del-backdrop" id="deleteModal" hidden>
   <div class="del-card" role="alertdialog" aria-modal="true">
-    <div class="del-title">刪除品項</div>
+    <div class="del-title" id="delTitle">刪除品項</div>
     <p class="del-msg" id="delMsg"></p>
     <div class="del-btns">
       <button class="btn-del-cancel" id="delCancelBtn">取消</button>
@@ -255,9 +274,15 @@
   </div>
 </div>
 
+<div class="toast" id="undoToast" hidden>
+  <span class="toast-msg" id="toastMsg"></span>
+  <button class="toast-action" id="toastActionBtn"></button>
+  <button class="toast-close" id="toastCloseBtn">×</button>
+</div>
+
 <script>
 "use strict";
-var LS_KEY = "xindian_cashregister_v2";
+var LS_KEY = "xindian_cashregister_v3";
 var NO_CUP_CATS = ["臭豆腐", "加料"]; // internal only: cup counting excludes these; no category UI anywhere
 
 function defaultMenu() {
@@ -280,12 +305,15 @@ function defaultMenu() {
   ];
 }
 
-var state = { menu: defaultMenu(), sales: [] };
+var state = { menu: defaultMenu(), sales: [], deletedMenu: [] };
 try {
   var raw = localStorage.getItem(LS_KEY);
   if (raw) {
     var parsed = JSON.parse(raw);
-    if (parsed && Array.isArray(parsed.menu) && Array.isArray(parsed.sales)) state = parsed;
+    if (parsed && Array.isArray(parsed.menu) && Array.isArray(parsed.sales)) {
+      state = parsed;
+      if (!Array.isArray(state.deletedMenu)) state.deletedMenu = [];
+    }
   }
 } catch (e) { /* corrupted storage: start empty */ }
 
@@ -293,11 +321,14 @@ var order = [];      // [{id, qty}]
 var discount = 0;
 var cash = 0;
 var cashInputMode = false;
+var orderDetailOpen = false;
+var recordsExpanded = false;
 
 function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {} }
 function $(id) { return document.getElementById(id); }
 function fmt(n) { return "$" + Number(n || 0).toLocaleString("en-US"); }
 function menuById(id) { for (var i = 0; i < state.menu.length; i++) if (state.menu[i].id === id) return state.menu[i]; return null; }
+function saleById(id) { for (var i = 0; i < state.sales.length; i++) if (state.sales[i].id === id) return state.sales[i]; return null; }
 function isCupItem(item) { return NO_CUP_CATS.indexOf(item.cat) === -1; }
 function todayStr(d) { return (d || new Date()).toDateString(); }
 function orderSubtotal() {
@@ -311,6 +342,14 @@ function orderCups() {
   return c;
 }
 function orderDue() { return Math.max(0, orderSubtotal() - discount); }
+function changeDenoms(n) {
+  var out = [];
+  [1000, 500, 100, 50, 10, 5, 1].forEach(function (d) {
+    var c = Math.floor(n / d);
+    if (c > 0) { out.push({ d: d, c: c }); n -= d * c; }
+  });
+  return out;
+}
 
 function renderMenu() {
   var grid = $("menuGrid");
@@ -319,16 +358,23 @@ function renderMenu() {
     var line = null;
     order.forEach(function (l) { if (l.id === it.id) line = l; });
     var tile = document.createElement("div");
-    tile.className = "tile" + (it.soldOut ? " soldout" : "");
-    var html = '<div class="name"></div><div class="price"></div>';
-    tile.innerHTML = html;
+    tile.className = "tile" + (it.soldOut ? " soldout" : "") + (line ? " selected" : "");
+    tile.innerHTML = '<div class="name"></div><div class="price"></div>';
     tile.querySelector(".name").textContent = it.name;
     tile.querySelector(".price").textContent = fmt(it.price);
     if (line) {
-      var badge = document.createElement("div");
-      badge.className = "qty-badge";
-      badge.textContent = "×" + line.qty;
-      tile.appendChild(badge);
+      var st = document.createElement("div");
+      st.className = "tile-stepper";
+      var minus = document.createElement("button");
+      minus.textContent = "−";
+      minus.addEventListener("click", function (ev) { if (ev && ev.stopPropagation) ev.stopPropagation(); changeQty(it.id, -1); });
+      var q = document.createElement("span");
+      q.textContent = "×" + line.qty;
+      var plus = document.createElement("button");
+      plus.textContent = "＋";
+      plus.addEventListener("click", function (ev) { if (ev && ev.stopPropagation) ev.stopPropagation(); changeQty(it.id, 1); });
+      st.appendChild(minus); st.appendChild(q); st.appendChild(plus);
+      tile.appendChild(st);
     }
     if (!it.soldOut) tile.onclick = function () { addToOrder(it.id); };
     grid.appendChild(tile);
@@ -343,10 +389,24 @@ function addToOrder(id) {
   renderAll();
 }
 
+function renderOrderSummary() {
+  var s = $("orderSummary");
+  if (!order.length) { s.hidden = true; s.innerHTML = ""; return; }
+  s.hidden = false;
+  var parts = [];
+  order.forEach(function (l) { var it = menuById(l.id); if (it) parts.push(it.name + "×" + l.qty); });
+  s.textContent = parts.join("、") + " · 合計 " + fmt(orderDue());
+  var hint = document.createElement("span");
+  hint.className = "hint";
+  hint.textContent = " 點開看明細";
+  s.appendChild(hint);
+}
+
 function renderOrder() {
+  renderOrderSummary();
   var card = $("orderCard");
-  if (!order.length) { card.hidden = true; return; }
-  card.hidden = false;
+  if (!order.length) { card.hidden = true; orderDetailOpen = false; return; }
+  card.hidden = !orderDetailOpen;
   var box = $("orderLines");
   box.innerHTML = "";
   order.forEach(function (l) {
@@ -403,7 +463,6 @@ function renderRevenue() {
   today.forEach(function (s) { rev += s.total; cups += s.cups; });
   $("revAmount").textContent = fmt(rev);
   $("revMeta").textContent = cups + "杯·" + today.length + "筆";
-  $("recCount").textContent = state.sales.filter(function (s) { return todayStr(new Date(s.ts)) === todayStr(); }).length;
 }
 
 function fillSaleLines(container, items) {
@@ -421,10 +480,16 @@ function fillSaleLines(container, items) {
 
 function renderRecords() {
   var list = $("recordsList");
-  list.innerHTML = "";
   var today = state.sales.filter(function (s) { return todayStr(new Date(s.ts)) === todayStr(); });
   today.sort(function (a, b) { return b.ts - a.ts; });
-  $("noRecords").style.display = today.length ? "none" : "block";
+  var rev = 0;
+  today.forEach(function (s) { if (!s.voided) rev += s.total; });
+  $("recordsToggleMeta").textContent = today.length + "筆 · " + fmt(rev);
+  $("recordsChevron").textContent = recordsExpanded ? "▾" : "▸";
+  list.hidden = !recordsExpanded;
+  $("noRecords").hidden = !(recordsExpanded && !today.length);
+  list.innerHTML = "";
+  if (!recordsExpanded) return;
   today.forEach(function (s) {
     var card = document.createElement("div");
     card.className = "card sale" + (s.voided ? " voided" : "");
@@ -439,7 +504,7 @@ function renderRecords() {
       head.appendChild(tag);
     } else {
       var vb = document.createElement("button"); vb.className = "btn-void"; vb.textContent = "作廢";
-      vb.onclick = function () { voidSale(s.id); };
+      vb.onclick = function () { requestVoidSale(s.id); };
       head.appendChild(vb);
     }
     card.appendChild(head);
@@ -456,17 +521,60 @@ function renderRecords() {
     rows.push('<div class="sale-sum"><span>找零</span><span class="v red">' + fmt(s.change) + '</span></div>');
     sums.innerHTML = rows.join("");
     card.appendChild(sums);
+    if (s.voided) {
+      var rrow = document.createElement("div");
+      rrow.className = "sale-restore-row";
+      var rb = document.createElement("button");
+      rb.className = "btn-restore";
+      rb.textContent = "恢復這筆";
+      rb.onclick = function () { requestRestoreSale(s.id); };
+      rrow.appendChild(rb);
+      card.appendChild(rrow);
+    }
     list.appendChild(card);
   });
 }
 
+/* ---------- void / restore sale ---------- */
 function voidSale(id) {
-  for (var i = 0; i < state.sales.length; i++) {
-    if (state.sales[i].id === id) { state.sales[i].voided = true; break; }
-  }
+  var s = saleById(id);
+  if (!s || s.voided) return;
+  s.voided = true;
   save();
   renderRevenue();
   renderRecords();
+  showToast("已作廢 " + fmt(s.total), "取消作廢 · 恢復", function () { restoreSale(id); });
+}
+function requestVoidSale(id) {
+  var s = saleById(id);
+  if (!s) return;
+  openConfirmModal({
+    title: "作廢",
+    msg: "確定要作廢第 " + s.orderNo + " 單（" + fmt(s.total) + "）嗎？",
+    cancelText: "取消作廢",
+    okText: "確定作廢",
+    onOk: function () { voidSale(id); }
+  });
+}
+function restoreSale(id) {
+  var s = saleById(id);
+  if (!s || !s.voided) return;
+  s.voided = false;
+  save();
+  renderRevenue();
+  renderRecords();
+  showToast("已恢復，營業額加回來了", null, null);
+}
+function requestRestoreSale(id) {
+  var s = saleById(id);
+  if (!s) return;
+  openConfirmModal({
+    title: "恢復",
+    msg: "確定要恢復第 " + s.orderNo + " 單（" + fmt(s.total) + "）嗎？",
+    cancelText: "取消",
+    okText: "確定恢復",
+    onOk: function () { restoreSale(id); }
+  });
 }
 
 function renderAll() { renderMenu(); renderOrder(); renderTotals(); renderRevenue(); renderRecords(); }
@@ -571,17 +679,20 @@ function confirmCheckout() {
   discount = 0;
   cash = 0;
   $("checkoutScreen").hidden = true;
-  $("doneTotal").textContent = fmt(sale.total);
-  $("doneCash").textContent = fmt(sale.received);
-  $("doneChange").textContent = fmt(sale.change);
-  var dl = $("doneLines");
-  fillSaleLines(dl, sale.items);
-  var sums = document.createElement("div");
-  var rows = ['<div class="sale-sum"><span>小計</span><span class="v">' + fmt(sale.subtotal) + '</span></div>'];
-  if (sale.discount > 0) rows.push('<div class="sale-sum"><span>折扣</span><span class="v">−' + fmt(sale.discount) + '</span></div>');
-  rows.push('<div class="sale-sum big"><span>合計</span><span class="v">' + fmt(sale.total) + '</span></div>');
-  sums.innerHTML = rows.join("");
-  dl.appendChild(sums);
+  $("doneChangeBig").textContent = fmt(sale.change);
+  var den = $("doneDenoms");
+  den.innerHTML = "";
+  changeDenoms(sale.change).forEach(function (p) {
+    var chip = document.createElement("span");
+    chip.className = "denom-chip";
+    chip.textContent = p.d + "×" + p.c;
+    den.appendChild(chip);
+  });
+  $("doneTotalSpan").textContent = "合計 " + fmt(sale.total);
+  $("doneCashSpan").textContent = "收到 " + fmt(sale.received);
+  var parts = [];
+  sale.items.forEach(function (l) { parts.push(l.name + "×" + l.qty); });
+  $("doneItems").textContent = parts.join("、");
   $("doneScreen").hidden = false;
   renderAll();
 }
@@ -618,57 +729,149 @@ function renderEditRows() {
     row.appendChild(top); row.appendChild(bot);
     box.appendChild(row);
   });
+  renderDeletedRows();
+}
+function renderDeletedRows() {
+  var sec = $("deletedSection");
+  var box = $("deletedRows");
+  box.innerHTML = "";
+  if (!state.deletedMenu.length) { sec.hidden = true; return; }
+  sec.hidden = false;
+  state.deletedMenu.forEach(function (rec) {
+    var row = document.createElement("div");
+    row.className = "deleted-row";
+    var nm = document.createElement("div");
+    nm.className = "nm";
+    nm.textContent = rec.item.name + " " + fmt(rec.item.price);
+    var btn = document.createElement("button");
+    btn.className = "btn-restore";
+    btn.textContent = "恢復這項";
+    btn.onclick = (function (id) { return function () { requestRestoreDeleted(id); }; })(rec.item.id);
+    row.appendChild(nm); row.appendChild(btn);
+    box.appendChild(row);
+  });
 }
 
-/* ---------- delete confirmation ---------- */
+/* ---------- generic confirm modal (delete / void / restore) ---------- */
+var confirmModalOpen = false;
+var confirmOnOk = null;
 var deletePendingId = null;
-var deleteModalOpen = false;
-function openDeleteModal(id) {
-  var it = menuById(id);
-  if (!it) return;
-  if (deleteModalOpen) { // already showing: just retarget it, don't push another history entry
-    deletePendingId = id;
-    $("delMsg").textContent = "確定要刪除「" + it.name + " " + fmt(it.price) + "」嗎？";
-    return;
-  }
-  deletePendingId = id;
-  $("delMsg").textContent = "確定要刪除「" + it.name + " " + fmt(it.price) + "」嗎？";
+function openConfirmModal(opts) {
+  $("delTitle").textContent = opts.title || "確認";
+  $("delMsg").textContent = opts.msg || "";
+  $("delCancelBtn").textContent = opts.cancelText || "取消";
+  $("delConfirmBtn").textContent = opts.okText || "確定";
+  confirmOnOk = opts.onOk || null;
+  if (confirmModalOpen) return; // already showing: just retarget it, don't push another history entry
   $("deleteModal").hidden = false;
-  deleteModalOpen = true;
+  confirmModalOpen = true;
   // push a history entry so the phone back button closes the dialog (via popstate) instead of leaving the screen
   if (typeof history !== "undefined" && history.pushState) {
-    try { history.pushState({ deleteModal: true }, ""); } catch (e) {}
+    try { history.pushState({ confirmModal: true }, ""); } catch (e) {}
   }
 }
-function closeDeleteModal() {
-  if (!deleteModalOpen) return;
-  deleteModalOpen = false;
+function closeConfirmModal() {
+  if (!confirmModalOpen) return;
+  confirmModalOpen = false;
+  confirmOnOk = null;
   deletePendingId = null;
   $("deleteModal").hidden = true;
 }
-function dismissDeleteModal() {
-  if (!deleteModalOpen) return;
+function dismissConfirmModal() {
+  if (!confirmModalOpen) return;
   // consume the pushed history entry; the popstate handler closes the dialog
   if (typeof history !== "undefined" && history.back) {
     try { history.back(); return; } catch (e) {}
   }
-  closeDeleteModal();
+  closeConfirmModal();
 }
-function confirmDeleteItem() {
-  if (!deleteModalOpen || !deletePendingId) return;
-  var id = deletePendingId;
+function confirmModalOk() {
+  if (!confirmModalOpen) return;
+  var cb = confirmOnOk;
+  confirmOnOk = null;
+  deletePendingId = null;
   if (typeof history !== "undefined" && history.back) {
     try { history.back(); } catch (e) {}
   }
-  state.menu = state.menu.filter(function (m) { return m.id !== id; });
+  if (cb) cb();
+  closeConfirmModal();
+}
+if (typeof window !== "undefined" && window.addEventListener) {
+  window.addEventListener("popstate", function () { closeConfirmModal(); });
+}
+
+/* ---------- delete / restore menu item ---------- */
+function openDeleteModal(id) {
+  var it = menuById(id);
+  if (!it) return;
+  deletePendingId = id;
+  openConfirmModal({
+    title: "刪除品項",
+    msg: "確定要刪除「" + it.name + " " + fmt(it.price) + "」嗎？",
+    cancelText: "取消",
+    okText: "確定刪除",
+    onOk: function () { doDeleteItem(id); }
+  });
+}
+function doDeleteItem(id) {
+  var idx = -1, item = null;
+  for (var i = 0; i < state.menu.length; i++) {
+    if (state.menu[i].id === id) { idx = i; item = state.menu[i]; break; }
+  }
+  if (!item) return;
+  state.menu.splice(idx, 1);
+  state.deletedMenu.push({ item: item, index: idx });
   order = order.filter(function (l) { return l.id !== id; });
   save();
   renderEditRows();
   renderAll();
-  closeDeleteModal();
+  showToast("已刪除「" + item.name + " " + fmt(item.price) + "」", "取消刪除 · 恢復", function () { restoreDeletedItem(id); });
 }
-if (typeof window !== "undefined" && window.addEventListener) {
-  window.addEventListener("popstate", function () { closeDeleteModal(); });
+function restoreDeletedItem(id) {
+  var pos = -1, rec = null;
+  for (var i = 0; i < state.deletedMenu.length; i++) {
+    if (state.deletedMenu[i].item.id === id) { pos = i; rec = state.deletedMenu[i]; break; }
+  }
+  if (!rec) return;
+  state.deletedMenu.splice(pos, 1);
+  var at = Math.min(rec.index, state.menu.length);
+  state.menu.splice(at, 0, rec.item);
+  save();
+  renderEditRows();
+  renderAll();
+  showToast("已恢復「" + rec.item.name + " " + fmt(rec.item.price) + "」", null, null);
+}
+function requestRestoreDeleted(id) {
+  var rec = null;
+  for (var i = 0; i < state.deletedMenu.length; i++) {
+    if (state.deletedMenu[i].item.id === id) { rec = state.deletedMenu[i]; break; }
+  }
+  if (!rec) return;
+  openConfirmModal({
+    title: "恢復品項",
+    msg: "確定要恢復「" + rec.item.name + " " + fmt(rec.item.price) + "」嗎？",
+    cancelText: "取消",
+    okText: "確定恢復",
+    onOk: function () { restoreDeletedItem(id); }
+  });
+}
+
+/* ---------- undo toast ---------- */
+var toastAction = null;
+var toastTimer = null;
+function showToast(msg, actionText, onAction) {
+  $("toastMsg").textContent = msg;
+  var btn = $("toastActionBtn");
+  if (actionText) { btn.hidden = false; btn.textContent = actionText; toastAction = onAction || null; }
+  else { btn.hidden = true; toastAction = null; }
+  $("undoToast").hidden = false;
+  if (toastTimer) { try { clearTimeout(toastTimer); } catch (e) {} toastTimer = null; }
+  try { toastTimer = setTimeout(function () { hideToast(); }, 8000); } catch (e) {}
+}
+function hideToast() {
+  $("undoToast").hidden = true;
+  toastAction = null;
+  if (toastTimer) { try { clearTimeout(toastTimer); } catch (e) {} toastTimer = null; }
 }
 
 /* ---------- wire up ---------- */
@@ -696,13 +899,17 @@ $("cashInput").addEventListener("input", function () {
 $("clearOrderBtn").onclick = function () { order = []; discount = 0; renderAll(); };
 $("discMinus").onclick = function () { discount = Math.max(0, discount - 10); renderOrder(); renderTotals(); };
 $("discPlus").onclick = function () { discount = Math.min(orderSubtotal(), discount + 10); renderOrder(); renderTotals(); };
+$("orderSummary").onclick = function () { orderDetailOpen = !orderDetailOpen; renderOrder(); };
+$("recordsToggle").onclick = function () { recordsExpanded = !recordsExpanded; renderRecords(); };
 $("nextOrderBtn").onclick = function () { $("doneScreen").hidden = true; };
 $("editMenuBtn").onclick = openEdit;
 $("closeEditBtn").onclick = function () { $("editScreen").hidden = true; renderAll(); };
-$("delCancelBtn").onclick = dismissDeleteModal;
-$("delConfirmBtn").onclick = confirmDeleteItem;
+$("delCancelBtn").onclick = dismissConfirmModal;
+$("delConfirmBtn").onclick = confirmModalOk;
 $("deleteModal").hidden = true; // start hidden even if the markup attribute is stripped
-$("deleteModal").onclick = function (ev) { if (ev && ev.target === $("deleteModal")) dismissDeleteModal(); };
+$("deleteModal").onclick = function (ev) { if (ev && ev.target === $("deleteModal")) dismissConfirmModal(); };
+$("toastActionBtn").onclick = function () { var a = toastAction; hideToast(); if (a) a(); };
+$("toastCloseBtn").onclick = hideToast;
 $("addItemBtn").onclick = function () {
   var id = "m" + Date.now();
   state.menu.push({ id: id, name: "新品項", price: 30, cat: "", soldOut: false });
