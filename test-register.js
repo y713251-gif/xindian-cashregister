@@ -4,6 +4,8 @@
 // edit menu, persistence, v1.3 upgrade compat, v14 blue unification, export/import,
 // v27 port (one-char labels, no $, green cash box, 鍵/收, done screen, 合/編,
 // font-black + bigger numbers, bigger records).
+// v5 port of the v14 offline-board v4 copy (main screen 點/清, done screen 點收 row
+// on top, 找 below; changeBreakdown/chipsHTML removed; 1.3 deletedMenu migration kept).
 // The app builds most UI with innerHTML strings, so the stub parses innerHTML into
 // a small element tree and implements querySelector(All) over it.
 const fs = require("fs");
@@ -473,11 +475,11 @@ checkoutWith(sb, doc, 100); // total $50 (60-10), pay 100 -> change 50
 check("done screen shows after checkout, no 結帳完成 title", !$("sheetRoot", doc).textContent.includes("結帳完成") &&
   $("sheetRoot", doc).textContent.includes("找"));
 check("done change 50", $("sheetRoot", doc).querySelector(".done-change").textContent === "50");
-check("done sums show 合 50 收 100, no 合計/收到 words, no dot between", (() => {
+check("done sums show 點 50 收 100, no 合計/收到 words, no dot between", (() => {
   const sums = $("sheetRoot", doc).querySelector(".done-sums");
   const t = sums.textContent;
-  return t.includes("合") && t.includes("收") && !t.includes("合計") && !t.includes("收到") &&
-    /合\s*50\s+收\s*100/.test(t) && t.split("收")[0].indexOf("·") === -1;
+  return t.includes("點") && t.includes("收") && !t.includes("合計") && !t.includes("收到") &&
+    /點\s*50\s+收\s*100/.test(t) && t.split("收")[0].indexOf("·") === -1;
 })());
 check("done items show 紅茶×2", $("sheetRoot", doc).textContent.includes("紅茶×2"));
 check("done screen has 下一單 button", !!$("nextOrderBtn", doc));
@@ -495,22 +497,13 @@ check("today row updated", $("todaySection", doc).textContent.includes("50") &&
 click($("nextOrderBtn", doc));
 check("下一單 closes the sheet", $("sheetRoot", doc).innerHTML === "");
 
-// ---- Test 9: change breakdown splits ----
-check("change 680 -> 500×1,100×1,50×1,10×3",
-  JSON.stringify(sb.changeBreakdown(680)) === JSON.stringify([
-    { bill: 500, count: 1 }, { bill: 100, count: 1 }, { bill: 50, count: 1 }, { bill: 10, count: 3 },
-  ]), sb.changeBreakdown(680));
-check("change 820 -> 500×1,100×3,10×2",
-  JSON.stringify(sb.changeBreakdown(820)) === JSON.stringify([
-    { bill: 500, count: 1 }, { bill: 100, count: 3 }, { bill: 10, count: 2 },
-  ]), sb.changeBreakdown(820));
-check("change 35 -> 10×3,5×1",
-  JSON.stringify(sb.changeBreakdown(35)) === JSON.stringify([
-    { bill: 10, count: 3 }, { bill: 5, count: 1 },
-  ]), sb.changeBreakdown(35));
-check("change 0 -> empty", sb.changeBreakdown(0).length === 0);
-check("change 1 -> 1×1",
-  JSON.stringify(sb.changeBreakdown(1)) === JSON.stringify([{ bill: 1, count: 1 }]));
+// ---- Test 9: change split helpers removed in v5 (sheet 找零 row + done chips gone) ----
+// The change amount itself is still computed (see Tests 6/8/18); only the
+// denomination-split helpers are gone, so nothing may call them.
+check("changeBreakdown removed", typeof sb.changeBreakdown === "undefined");
+check("chipsHTML removed", typeof sb.chipsHTML === "undefined");
+check("no changeBreakdown/chipsHTML left in HTML",
+  !html.includes("changeBreakdown") && !html.includes("chipsHTML"));
 
 // ---- Test 10: cup counting excludes 臭豆腐 and 加料 ----
 sb.addToCart(13); // 臭豆腐 $60
@@ -771,8 +764,8 @@ check("× closes sheet without sale", sb.state.sales.length === 0 && $("sheetRoo
 // ---- Test 18: v27 port — one-char labels, no $, green cash box, 鍵/收, done screen, 合/編, bold+big numbers, bigger records ----
 check("money() has no $: 1234 -> 1,234, 0 -> 0", sb.money(1234) === "1,234" && sb.money(0) === "0", sb.money(1234));
 check("no currency $ in index.html", !/\$\d/.test(html) && !html.includes('"$"'));
-check("sw.js cache is v4", fs.readFileSync(path.join(__dirname, "sw.js"), "utf8").includes("xindian-cashregister-v4"));
-check("main screen 合 label in static HTML", html.includes('<span class="total-label">合</span>'));
+check("sw.js cache is v5", fs.readFileSync(path.join(__dirname, "sw.js"), "utf8").includes("xindian-cashregister-v5"));
+check("main screen 點 label in static HTML", html.includes('<span class="total-label">點</span>'));
 
 ctx = loadFresh(makeStore());
 sb = ctx.sb; doc = ctx.doc;
@@ -803,22 +796,22 @@ click($("confirmBtn", doc)); // total 65, received 100, change 35
 check("done screen has no 結帳完成 title", !$("sheetRoot", doc).textContent.includes("結帳完成") &&
   !doc.querySelector(".done-title"));
 check("done 找 label left of big number, same line", (() => {
-  const line = doc.querySelector(".done-change-line");
+  const line = doc.querySelector(".done-change-row");
   return !!line && line.querySelector(".done-change-label").textContent === "找" &&
     line.querySelector(".done-change").textContent === "35";
 })());
 check("done screen has no breakdown chips", !doc.querySelector(".done-chips"));
-check("done sums: 合 65 收 100, no dot between", (() => {
+check("done sums: 點 65 收 100, no dot between", (() => {
   const sums = doc.querySelector(".done-sums");
   const t = sums.textContent;
-  return /合\s*65\s+收\s*100/.test(t) && t.split("收")[0].indexOf("·") === -1 &&
+  return /點\s*65\s+收\s*100/.test(t) && t.split("收")[0].indexOf("·") === -1 &&
     !sums.className.includes("has-discount");
 })());
 check("total amount 44px font-black", /\.total-amount\{[^}]*font-size:44px/.test(styleText) &&
   /\.total-amount\{[^}]*font-weight:900/.test(styleText));
 check("tile price 20px font-black", /\.tile-price\{[^}]*font-size:20px/.test(styleText) &&
   /\.tile-price\{[^}]*font-weight:900/.test(styleText));
-check("tile price soldout stays 16px/600", /\.tile-price\.soldout\{font-size:16px;font-weight:600\}/.test(styleText));
+check("tile price soldout stays 16px/600", /\.tile\.soldout \.tile-price\{font-size:16px;font-weight:600/.test(styleText));
 check("today amount 30px font-black", /\.today-amount\{[^}]*font-size:30px/.test(styleText) &&
   /\.today-amount\{[^}]*font-weight:900/.test(styleText));
 check("today meta numbers 18px font-black", /\.today-meta \.num\{font-size:18px;font-weight:900\}/.test(styleText));
@@ -828,9 +821,9 @@ check("sheet labels 收/點/找 are 24px", /\.due-label\{[^}]*font-size:24px/.te
 check("done 找 label 36px, number 60px", /\.done-change-label\{[^}]*font-size:36px/.test(styleText) &&
   /\.done-change\{[^}]*font-size:60px/.test(styleText));
 check("done sums labels 32px, numbers 42px", /\.done-sums\{[^}]*font-size:32px/.test(styleText) &&
-  /\.done-sum-num\{[^}]*font-size:42px/.test(styleText));
+  /\.done-sums \.num\{font-size:42px\}/.test(styleText));
 check("done sums with discount shrink to 24px/32px", /\.done-sums\.has-discount\{font-size:24px\}/.test(styleText) &&
-  /\.done-sums\.has-discount \.done-sum-num\{font-size:32px\}/.test(styleText));
+  /\.done-sums\.has-discount \.num\{font-size:32px\}/.test(styleText));
 check("records bigger: time 16, summary 18, total 20, detail 18", /\.sale-time\{[^}]*font-size:16px/.test(styleText) &&
   /\.sale-summary\{[^}]*font-size:18px/.test(styleText) &&
   /\.sale-total\{[^}]*font-size:20px/.test(styleText) &&
@@ -853,6 +846,34 @@ openSaleRow(doc, 1);
 check("records detail keeps 合計/現金收款/找零 labels", $("todaySection", doc).textContent.includes("合計") &&
   $("todaySection", doc).textContent.includes("現金收款") &&
   $("todaySection", doc).textContent.includes("找零"));
+
+// ---- Test 19: v5 port of the v14 offline-board v4 copy ----
+// Main screen: 點 (not 合), 清 (not 清空). Done screen: 點收 row on top, 找 below.
+check("v5: title is 新店收銀機", html.includes("<title>新店收銀機</title>"));
+check("v5: STORAGE_KEY is xindian_cashregister_v3",
+  html.includes('var STORAGE_KEY = "xindian_cashregister_v3"'));
+check("v5: service-worker registration present",
+  html.includes('navigator.serviceWorker.register("../../sw.js")'));
+check("v5: header comment says 1.5", html.includes("新店收銀機 1.5"));
+check("v5: export app tag is xindian-cashregister", html.includes('app: "xindian-cashregister"'));
+check("v5: no 清空 anywhere in HTML", !html.includes("清空"));
+ctx = loadFresh(makeStore());
+sb = ctx.sb; doc = ctx.doc;
+check("v5: static main total label is 點", html.includes('<span class="total-label">點</span>'));
+check("v5: static clear button is 清", html.includes('id="clearBtn">清</button>'));
+sb.addToCart(1); // 紅茶 $30
+sb.addToCart(6); // 水果茶 $60 -> total 90
+check("v5: clear button empties the order", (() => { click($("clearBtn", doc)); return sb.itemCount() === 0; })());
+sb.addToCart(1); sb.addToCart(6);
+sb.openSheet();
+sb.tapBill(100);
+click($("confirmBtn", doc)); // total 90, received 100, change 10
+check("v5: done 點收 row comes before 找 row in DOM",
+  $("sheetRoot", doc).innerHTML.indexOf("done-sums") < $("sheetRoot", doc).innerHTML.indexOf("done-change-row"));
+check("v5: done sums start with 點 90 收 100",
+  /點\s*90\s+收\s*100/.test(doc.querySelector(".done-sums").textContent));
+check("v5: done 找 row shows 10 below the sums",
+  doc.querySelector(".done-change-row").querySelector(".done-change").textContent === "10");
 
 console.log(failures === 0 ? "\nALL TESTS PASSED" : "\n" + failures + " TEST(S) FAILED");
 process.exit(failures === 0 ? 0 : 1);
