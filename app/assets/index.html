@@ -35,15 +35,15 @@
 
   /* 最上面只放合計跟收款，捲動時也一直看得到 */
   .topbar{position:sticky;top:0;z-index:30;background:var(--surface);border-bottom:1px solid var(--border);padding-top:env(safe-area-inset-top,0px)}
-  .toprow{display:flex;align-items:center;gap:8px;padding-top:10px;padding-bottom:10px}
-  .totalbox{display:flex;align-items:baseline;gap:8px;flex:1;min-width:0}
+  .toprow{display:flex;flex-wrap:nowrap;align-items:center;gap:4px;padding-top:10px;padding-bottom:10px}
+  .totalbox{display:flex;align-items:baseline;justify-content:flex-end;text-align:right;gap:8px;flex:1 1 auto;min-width:0}
   .total-label{font-size:14px;font-weight:700;color:var(--blue)}
-  .total-amount{font-size:52px;font-weight:900;line-height:1;white-space:nowrap;color:var(--blue)}
+  .total-amount{font-size:100px;font-weight:900;line-height:1;white-space:nowrap;text-align:right;color:var(--blue)}
   .total-count{font-size:14px;font-weight:700;color:var(--blue);white-space:nowrap}
   .total-count .num{font-weight:900}
-  .btn-edit{flex-shrink:0;white-space:nowrap;padding:8px;font-size:14px;font-weight:600;color:var(--blue)}
+  .btn-edit{flex-shrink:0;margin-left:auto;white-space:nowrap;padding:8px 4px;font-size:14px;font-weight:600;color:var(--blue)}
   .btn-edit.on{background:var(--accent);color:var(--on-accent);border-radius:999px;padding:8px 12px}
-  .btn-checkout{flex-shrink:0;white-space:nowrap;background:var(--accent);color:var(--on-accent);border-radius:16px;padding:18px 30px;font-size:24px;font-weight:800;min-width:108px;text-align:center}
+  .btn-checkout{flex-shrink:0;white-space:nowrap;background:var(--accent);color:var(--blue);border-radius:32px;width:110px;height:110px;padding:0;display:flex;align-items:center;justify-content:center;font-size:70px;font-weight:800;line-height:1;text-align:center}
   .btn-checkout:disabled{opacity:.4}
   .cartline{display:flex;align-items:center;gap:8px;border-top:1px solid var(--border);padding:6px 0;font-size:14px}
   .cartline p{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;color:var(--blue)}
@@ -169,31 +169,30 @@
   .sheet-backdrop{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-start;justify-content:center;background:rgba(0,0,0,.5)}
   .sheet{display:flex;flex-direction:column;width:100%;max-width:448px;max-height:100dvh;overflow-y:auto;background:var(--surface);border-radius:0 0 24px 24px;padding:0 20px calc(var(--safe-bottom) + 24px);padding-top:env(safe-area-inset-top,0px);box-shadow:0 20px 40px rgba(16,35,59,.3)}
   .sheet-body{padding-top:16px}
-  .sheet-head{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:start;gap:8px;margin-top:16px}
+  .sheet-head{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"due change close";align-items:start;gap:8px;margin-top:16px}
+  .sheet-head>div:first-child{grid-area:due}
+  .sheet-head .sheet-change{grid-area:change}
+  .sheet-head .sheet-close{grid-area:close}
   .due-label{font-size:24px;font-weight:700;color:var(--blue)}
-  .due-amount{font-size:36px;font-weight:800;line-height:1.25;white-space:nowrap;color:var(--blue)}
+  .due-amount{font-size:64px;font-weight:800;line-height:1.25;white-space:nowrap;color:var(--blue)}
   .sheet-change{text-align:right}
-  .sheet-change-label{font-size:28px;font-weight:700;line-height:1.25;color:var(--change)}
-  .sheet-change-amount{font-size:32px;font-weight:800;line-height:1.25;white-space:nowrap;color:var(--change)}
+  .sheet-change-label{font-size:24px;font-weight:700;line-height:1.25;color:var(--change)}
+  .sheet-change-amount{width:calc(100% + 48px);text-align:right;font-size:64px;font-weight:800;line-height:1.25;white-space:nowrap;color:var(--change)}
   .sheet-close{width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:999px;font-size:24px;line-height:1;color:var(--blue)}
   .sheet-items{margin-top:8px;display:flex;align-items:flex-start;gap:8px}
   .sheet-items p{flex:1;min-width:0;font-size:20px;font-weight:700;line-height:1.4;color:var(--blue);overflow-wrap:break-word}
   .sheet-items .it{white-space:nowrap}
-  .btn-discount{flex-shrink:0;padding:2px 4px;font-size:18px;font-weight:600;color:var(--blue);text-decoration:underline;text-underline-offset:2px}
-  .discount-row{margin-top:8px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-  .discount-row label{font-size:18px;font-weight:600;color:var(--blue)}
-  .discount-row input{width:112px;background:var(--bg);border:none;border-radius:8px;padding:8px 12px;text-align:right;font-weight:700;color:var(--blue);box-shadow:inset 0 0 0 1px var(--border)}
   .sheet-error{margin-top:12px;text-align:center;font-weight:500;color:var(--danger)}
   .received-box{margin-top:20px}
   .received-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
   .received-head label{font-size:24px;font-weight:700;color:var(--cash-ink)}
   .btn-keyboard{padding:2px 4px;font-size:18px;font-weight:600;color:var(--blue);text-decoration:underline;text-underline-offset:2px}
-  .received-display{margin-top:4px;width:100%;user-select:none;-webkit-user-select:none;background:var(--bg);border-radius:12px;padding:12px 16px;text-align:right;font-size:34px;font-weight:700;line-height:42px;color:var(--cash-ink);box-shadow:inset 0 0 0 2px var(--cash)}
-  .received-input{margin-top:4px;width:100%;background:var(--bg);border:none;border-radius:12px;padding:12px 16px;text-align:right;font-size:34px;font-weight:700;color:var(--cash-ink);outline:none;box-shadow:inset 0 0 0 2px var(--cash)}
+  .received-display{margin-top:4px;width:100%;user-select:none;-webkit-user-select:none;background:var(--bg);border-radius:12px;padding:12px 16px;text-align:right;font-size:64px;font-weight:700;line-height:1.25;color:var(--cash-ink);box-shadow:inset 0 0 0 2px var(--cash)}
+  .received-input{margin-top:4px;width:100%;background:var(--bg);border:none;border-radius:12px;padding:12px 16px;text-align:right;font-size:64px;font-weight:700;line-height:1.25;color:var(--cash-ink);outline:none;box-shadow:inset 0 0 0 2px var(--cash)}
   .received-input::placeholder{color:var(--cash-ink)}
   .received-input:focus{box-shadow:inset 0 0 0 2px var(--cash-ink)}
   .bills{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-  .bills button{border-radius:16px;padding:20px 0;font-size:24px;font-weight:800;background:var(--cash);color:var(--on-cash)}
+  .bills button{border-radius:16px;padding:20px 0;font-size:24px;font-weight:800;background:var(--cash);color:var(--blue)}
   .bills button:active{opacity:.7}
   .bills button.on{background:var(--cash-ink);color:#fff}
   .quick-row{margin-top:8px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -203,17 +202,18 @@
   .quick-row .clear:disabled{opacity:.4}
   .btn-confirm{position:sticky;bottom:0;margin-top:20px;width:100%;background:var(--accent);color:var(--on-accent);border-radius:16px;padding:16px 0;font-size:20px;font-weight:800;box-shadow:0 -6px 16px rgba(255,255,255,.9)}
   .btn-confirm:disabled{opacity:.4}
+  #nextOrderBtn{padding:26px 0;font-size:50px;color:var(--blue)}
+  #confirmBtn{height:100px;font-size:50px;color:var(--blue)}
 
   /* 結帳完成 */
-  .done{padding-top:20px;text-align:center}
-  .done-change-row{margin-top:10px;display:flex;align-items:baseline;justify-content:center;text-align:center;gap:12px}
-  .done-change-label{font-size:36px;font-weight:700;color:var(--change)}
-  .done-change{font-size:42px;font-weight:800;line-height:1.25;color:var(--change)}
-  .done-sums{margin-top:12px;text-align:center;font-size:32px;font-weight:700;line-height:1.25;white-space:nowrap;color:var(--blue)}
-  .done-sums .num{font-size:42px}
-  .done-sums.has-discount{font-size:24px}
-  .done-sums.has-discount .num{font-size:32px}
-  .done-sums.second{margin-top:10px}
+  .done{padding-top:20px;text-align:center;margin-left:-12px;margin-right:-12px}
+  .done-change-row{margin-top:2px;display:flex;align-items:baseline;justify-content:center;text-align:center;gap:6px}
+  .done-change-label{font-size:32px;font-weight:700;color:var(--change);white-space:nowrap;flex-shrink:0}
+  .done-change{font-size:110px;font-weight:800;line-height:1;letter-spacing:-0.07em;white-space:nowrap;color:var(--change)}
+  .done-sums{margin-top:12px;display:flex;justify-content:center;text-align:center;font-size:32px;font-weight:700;line-height:1;white-space:nowrap;color:var(--blue)}
+  .done-sums>span{display:flex;align-items:baseline;gap:6px;white-space:nowrap}
+  .done-sums .num{font-size:110px;letter-spacing:-0.07em}
+  .done-sums.second{margin-top:2px}
   .done-sums .received{color:var(--cash-ink)}
   .done-sums .total{color:var(--blue)}
   .done-items{margin-top:8px;font-size:20px;font-weight:600;line-height:1.4;color:var(--blue);overflow-wrap:break-word}
@@ -237,7 +237,6 @@
   <div class="wrap">
     <div class="toprow">
       <div class="totalbox">
-        <span class="total-label">點</span>
         <span class="total-amount mono" id="totalAmount">0</span>
       </div>
       <button type="button" class="btn-edit" id="editBtn" aria-pressed="false" aria-label="編輯菜單">編</button>
@@ -268,9 +267,9 @@
 
 <script>
 "use strict";
-/* 新店收銀機 1.8：單一網頁、只收現金，版面照 v14 離線網頁版 v4 複本 v38 移植。
-   菜單與銷售紀錄存在瀏覽器 localStorage（key xindian_cashregister_v3），關掉重開還在；
-   另外可匯出備份檔、匯入還原。從 1.7 升級會保留舊菜單與銷售紀錄。 */
+/* 新店收銀機 v14 離線網頁版：單一網頁、只收現金。
+   菜單與銷售紀錄存在瀏覽器 localStorage，關掉重開還在；
+   另外可匯出備份檔、匯入還原。紀錄從零開始。 */
 
 var STORAGE_KEY = "xindian_cashregister_v3";
 var CATEGORIES = ["茶類", "奶茶類", "鮮奶類", "果茶類", "臭豆腐", "加料"];
@@ -432,8 +431,6 @@ var state = loadState();
 var cart = {};                 // menuItemId -> qty
 var managing = false;
 var recordsOpen = false;
-var discountText = "";
-var showDiscount = false;
 var notice = "";
 var noticeTimer = null;
 var undoSale = null;           // {id,total}
@@ -501,10 +498,7 @@ function cartLines() {
 function subtotal() {
   return cartLines().reduce(function (sum, l) { return sum + l.item.price * l.qty; }, 0);
 }
-function discount() {
-  return Math.min(Math.max(0, Math.floor(Number(discountText) || 0)), subtotal());
-}
-function total() { return subtotal() - discount(); }
+function total() { return subtotal(); }
 function itemCount() {
   return cartLines().reduce(function (sum, l) { return sum + l.qty; }, 0);
 }
@@ -577,7 +571,7 @@ function renderHeader() {
   var line = $("cartLine");
   if (cartLines().length > 0 && !managing) {
     line.hidden = false;
-    $("cartSummary").textContent = orderSummary() + (discount() > 0 ? " · 折扣 −" + money(discount()) : "");
+    $("cartSummary").textContent = orderSummary();
   } else {
     line.hidden = true;
   }
@@ -887,9 +881,6 @@ function saleRowHTML(sale) {
         return '<li><span class="nm">' + esc(item.name) + " × " + item.qty + "</span>" +
           '<span class="pr mono">' + money(item.unitPrice * item.qty) + "</span></li>";
       }).join("") + '</ul><div class="sale-sums">';
-    if (sale.discount > 0) {
-      html += '<div class="row"><span class="dim">折扣</span><span class="mono">−' + money(sale.discount) + "</span></div>";
-    }
     html += '<div class="row bold"><span>合計</span><span class="mono' + (sale.voided ? " strike" : "") + '">' + money(sale.total) + "</span></div>" +
       '<div class="row"><span class="cash-ink">現金收款</span><span class="mono cash-ink">' + money(sale.received) + "</span></div>" +
       '<div class="row"><span class="change-ink">找零</span><span class="mono change-ink">' + money(sale.change) + "</span></div></div>";
@@ -961,8 +952,6 @@ function setQty(id, qty) {
 }
 function clearOrder() {
   cart = {};
-  discountText = "";
-  showDiscount = false;
   renderHeader();
   renderMenuSection();
 }
@@ -1024,11 +1013,10 @@ function renderSheet() {
   if (done) {
     var r = done.result;
     html += '<div class="done">' +
-      '<p class="done-sums' + (r.discount > 0 ? " has-discount" : "") + '">' +
+      '<p class="done-sums">' +
       '<span class="received">+收 <span class="num mono">' + Number(r.received || 0) + "</span></span></p>" +
-      '<p class="done-sums second' + (r.discount > 0 ? " has-discount" : "") + '">' +
-      '<span class="total">-點 <span class="num mono">' + Number(r.total || 0) + "</span></span>" +
-      (r.discount > 0 ? ' · 折扣 −<span class="num mono">' + money(r.discount) + "</span>" : "") + "</p>" +
+      '<p class="done-sums second">' +
+      '<span class="total">-點 <span class="num mono">' + Number(r.total || 0) + "</span></span></p>" +
       '<div class="done-change-row"><span class="done-change-label">=找</span>' +
       '<p class="done-change mono">' + money(r.change) + "</p></div>" +
       '<p class="done-items">' + itemsLineHTML(done.lines, "", " ") + "</p>" +
@@ -1054,13 +1042,7 @@ function renderSheet() {
       '<div class="sheet-change"><p class="sheet-change-label">=找</p>' +
       '<p class="sheet-change-amount mono" id="sheetChangeAmount">' + Math.max(0, change()) + "</p></div>" +
       '<button type="button" class="sheet-close" id="sheetCloseBtn" aria-label="取消結帳">×</button></div>' +
-      '<div class="sheet-items"><p>' + itemsLineHTML(lines, "", " ") + "</p>" +
-      ((showDiscount || discount() > 0) ? "" :
-        '<button type="button" class="btn-discount" id="addDiscountBtn">折扣</button>') + "</div>";
-    if (showDiscount || discount() > 0) {
-      html += '<div class="discount-row"><label for="discountInput">折扣金額</label>' +
-        '<input id="discountInput" class="mono" inputmode="numeric" placeholder="0" value="' + esc(discountText) + '"></div>';
-    }
+      '<div class="sheet-items"><p>' + itemsLineHTML(lines, "", " ") + "</p></div>";
     if (sheetError) html += '<p class="sheet-error" role="alert">' + esc(sheetError) + "</p>";
     html += '<div class="received-box">' +
       '<div class="bills">' + [1000, 500, 100, 50].map(function (bill) {
@@ -1081,19 +1063,6 @@ function renderSheet() {
     return;
   }
   $("sheetCloseBtn").onclick = closeSheet;
-  var addDiscountBtn = $("addDiscountBtn");
-  if (addDiscountBtn) addDiscountBtn.onclick = function () {
-    showDiscount = true;
-    renderSheet();
-    var input = $("discountInput");
-    if (input) input.focus();
-  };
-  var discountInput = $("discountInput");
-  if (discountInput) discountInput.addEventListener("input", function () {
-    discountText = discountInput.value.replace(/[^0-9]/g, "");
-    if (discountInput.value !== discountText) discountInput.value = discountText;
-    updateSheetAmounts();
-  });
   $("keyboardBtn").onclick = function () {
     keyboardEnabled = !keyboardEnabled;
     renderSheet();
@@ -1135,7 +1104,7 @@ function completeSale() {
   var sale = {
     id: state.nextSaleId++,
     subtotal: subtotal(),
-    discount: discount(),
+    discount: 0,
     total: t,
     received: recv,
     change: recv - t,
@@ -1152,8 +1121,6 @@ function completeSale() {
     lines: lines.map(function (l) { return { name: l.item.name, qty: l.qty }; })
   };
   cart = {};
-  discountText = "";
-  showDiscount = false;
   receivedText = "";
   sheetError = "";
   renderHeader();
@@ -1165,7 +1132,7 @@ function completeSale() {
 /* ---- 匯出備份 / 匯入還原 ---- */
 function exportBackup() {
   var payload = {
-    app: "xindian-cashregister",
+    app: "xin-dian-shou-yin-ji-v14-offline",
     exportedAt: new Date().toISOString(),
     menu: state.menu,
     sales: state.sales
@@ -1174,7 +1141,7 @@ function exportBackup() {
   var url = URL.createObjectURL(blob);
   var a = document.createElement("a");
   a.href = url;
-  a.download = "新店收銀機備份-" + taipeiDateKey(new Date()).replace(/-/g, "") + ".json";
+  a.download = "新店收銀機v14備份-" + taipeiDateKey(new Date()).replace(/-/g, "") + ".json";
   document.body.appendChild(a);
   a.click();
   a.remove();
@@ -1207,8 +1174,6 @@ function renderImportModal() {
     state = pendingImport;
     pendingImport = null;
     cart = {};
-    discountText = "";
-    showDiscount = false;
     openSaleId = null;
     confirmVoidId = null;
     confirmRestoreSaleId = null;

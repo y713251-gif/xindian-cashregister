@@ -4,6 +4,11 @@
 // edit menu, persistence, v1.3 upgrade compat, v14 blue unification, export/import,
 // v27 port (one-char labels, no $, green cash box, 鍵/收, done screen, 合/編,
 // font-black + bigger numbers, bigger records).
+// v2.0 port of the 點收找 v49 copy (discount removed; main total 100px right-aligned,
+// no 點 label; 好 button 110x110 font 70px; sheet numbers 64px, =找 label 24px;
+// done sums numbers 110px, rows 2px gaps (first 12px); confirm 50px blue,
+// next 50px blue, bills numbers blue; sw.js cache v8; backup app tag
+// xin-dian-shou-yin-ji-v14-offline, filename 新店收銀機v14備份-).
 // v5 port of the v14 offline-board v4 copy (main screen 點/清, done screen 點收 row
 // on top, 找 below; changeBreakdown/chipsHTML removed; 1.3 deletedMenu migration kept).
 // v1.7 port of the v4 copy v16-v23 (main button 收->好, min-width 108px; done screen
@@ -443,7 +448,7 @@ check("sheet shows items line 紅茶2 (no ×)", (() => {
   const t = $("sheetRoot", doc).querySelector(".sheet-items").textContent;
   return t.includes("紅茶2") && !t.includes("×");
 })());
-check("sheet has 折扣 button", !!$("sheetRoot", doc).querySelector("#addDiscountBtn"));
+check("sheet has no 折扣 button (removed)", !$("sheetRoot", doc).querySelector("#addDiscountBtn"));
 check("sheet keyboard toggle shows 鍵", $("keyboardBtn", doc).textContent === "鍵");
 check("sheet has 4 bill buttons", $("sheetRoot", doc).querySelectorAll("[data-bill]").length === 4);
 check("confirm disabled when received 0", $("confirmBtn", doc).disabled === true);
@@ -465,26 +470,22 @@ click($("clearReceivedBtn", doc));
 check("清除 empties received", sb.received() === 0 && sb.receivedText === "");
 check("confirm disabled again after 清除", $("confirmBtn", doc).disabled === true);
 
-// ---- Test 7: discount — 加折扣 input, capped at subtotal ----
-click($("addDiscountBtn", doc));
-check("discount input appears after 加折扣", !!$("discountInput", doc));
-setInput($("discountInput", doc), "10");
-check("discount $10: total $50", sb.total() === 50, sb.total());
-check("cart line shows discount", $("cartSummary", doc).textContent.includes("折扣"), $("cartSummary", doc).textContent);
-setInput($("discountInput", doc), "999");
-check("discount caps at subtotal: total $0", sb.total() === 0, sb.total());
-setInput($("discountInput", doc), "10");
-check("discount back to $10: total $50", sb.total() === 50);
+// ---- Test 7: discount removed — no 折扣 button/input, total stays subtotal ----
+check("no 折扣 button in sheet", !$("sheetRoot", doc).querySelector("#addDiscountBtn"));
+check("no discount input in sheet", !$("sheetRoot", doc).querySelector("#discountInput"));
+check("total stays $60 with no discount", sb.total() === 60, sb.total());
+check("total() equals subtotal() with no discount", sb.total() === sb.subtotal());
+check("cart line shows no 折扣", !$("cartSummary", doc).textContent.includes("折扣"), $("cartSummary", doc).textContent);
 
 // ---- Test 8: complete sale — done screen big text, denoms, revenue/cups/count ----
-checkoutWith(sb, doc, 100); // total $50 (60-10), pay 100 -> change 50
+checkoutWith(sb, doc, 100); // total $60 (no discount), pay 100 -> change 40
 check("done screen shows after checkout, no 結帳完成 title", !$("sheetRoot", doc).textContent.includes("結帳完成") &&
   $("sheetRoot", doc).textContent.includes("找"));
-check("done change 50", $("sheetRoot", doc).querySelector(".done-change").textContent === "50");
-check("done sums: first row +收 100, second row -點 50, no 合計/收到 words, no dot", (() => {
+check("done change 40", $("sheetRoot", doc).querySelector(".done-change").textContent === "40");
+check("done sums: first row +收 100, second row -點 60, no 合計/收到 words, no dot", (() => {
   const rows = $("sheetRoot", doc).querySelectorAll(".done-sums");
   const t1 = rows[0].textContent, t2 = rows[1].textContent;
-  return rows.length === 2 && /\+收\s*100/.test(t1) && /-點\s*50/.test(t2) &&
+  return rows.length === 2 && /\+收\s*100/.test(t1) && /-點\s*60/.test(t2) &&
     !t1.includes("合計") && !t1.includes("收到") && !t2.includes("合計") && !t2.includes("收到") &&
     t1.indexOf("·") === -1;
 })());
@@ -495,14 +496,14 @@ check("done items show 紅茶2 (no ×)", (() => {
 check("done screen has 下一單 button", !!$("nextOrderBtn", doc));
 check("1 sale recorded", sb.state.sales.length === 1);
 const sale1 = sb.state.sales[0];
-check("sale total $50", sale1.total === 50, sale1.total);
-check("sale change $50", sale1.change === 50, sale1.change);
+check("sale total $60", sale1.total === 60, sale1.total);
+check("sale change $40", sale1.change === 40, sale1.change);
 check("sale received $100", sale1.received === 100);
-check("sale discount $10 recorded", sale1.discount === 10, sale1.discount);
+check("sale discount $0 recorded", sale1.discount === 0, sale1.discount);
 check("sale cups 2", sale1.cups === 2, sale1.cups);
-check("revenue $50 / 2杯 / 1筆",
-  JSON.stringify(todayRevenue(sb)) === JSON.stringify({ rev: 50, cups: 2, count: 1 }), todayRevenue(sb));
-check("today row updated", $("todaySection", doc).textContent.includes("50") &&
+check("revenue $60 / 2杯 / 1筆",
+  JSON.stringify(todayRevenue(sb)) === JSON.stringify({ rev: 60, cups: 2, count: 1 }), todayRevenue(sb));
+check("today row updated", $("todaySection", doc).textContent.includes("60") &&
   $("todaySection", doc).textContent.includes("1 筆"));
 click($("nextOrderBtn", doc));
 check("下一單 closes the sheet", $("sheetRoot", doc).innerHTML === "");
@@ -524,8 +525,8 @@ checkoutWith(sb, doc, 200);
 const sale2 = sb.state.sales[1];
 check("sale2 cups excludes 臭豆腐: 0 cups", sale2.cups === 0, sale2.cups);
 check("sale2 total $120", sale2.total === 120, sale2.total);
-check("revenue now $170 / 2杯 / 2筆",
-  JSON.stringify(todayRevenue(sb)) === JSON.stringify({ rev: 170, cups: 2, count: 2 }), todayRevenue(sb));
+check("revenue now $180 / 2杯 / 2筆",
+  JSON.stringify(todayRevenue(sb)) === JSON.stringify({ rev: 180, cups: 2, count: 2 }), todayRevenue(sb));
 click($("nextOrderBtn", doc));
 
 // ---- Test 11: void can be cancelled, restored via toast, restored from records ----
@@ -540,17 +541,17 @@ check("void button present", saleAction(doc, "data-void", sale2.id));
 check("void asks 確定作廢 first", $("todaySection", doc).textContent.includes("確定作廢"));
 saleAction(doc, "data-void-cancel", sale2.id);
 check("取消作廢 keeps the sale live", !sb.state.sales[1].voided &&
-  JSON.stringify(todayRevenue(sb)) === JSON.stringify({ rev: 170, cups: 2, count: 2 }));
+  JSON.stringify(todayRevenue(sb)) === JSON.stringify({ rev: 180, cups: 2, count: 2 }));
 saleAction(doc, "data-void", sale2.id);
 saleAction(doc, "data-void-confirm", sale2.id);
 check("sale voided after 確定作廢", sb.state.sales[1].voided === true);
-check("revenue drops to $50 / 2杯 / 1筆 after void",
-  JSON.stringify(todayRevenue(sb)) === JSON.stringify({ rev: 50, cups: 2, count: 1 }), todayRevenue(sb));
+check("revenue drops to $60 / 2杯 / 1筆 after void",
+  JSON.stringify(todayRevenue(sb)) === JSON.stringify({ rev: 60, cups: 2, count: 1 }), todayRevenue(sb));
 check("voided row shows 已作廢", $("todaySection", doc).textContent.includes("已作廢"));
 check("undo toast offers 取消作廢 · 恢復", $("toastRoot", doc).textContent.includes("取消作廢"));
 click($("undoSaleBtn", doc));
 check("toast restore brings revenue back", sb.state.sales[1].voided === false &&
-  JSON.stringify(todayRevenue(sb)) === JSON.stringify({ rev: 170, cups: 2, count: 2 }));
+  JSON.stringify(todayRevenue(sb)) === JSON.stringify({ rev: 180, cups: 2, count: 2 }));
 // detail is still open after the toast restore (openSaleId unchanged)
 saleAction(doc, "data-void", sale2.id);
 saleAction(doc, "data-void-confirm", sale2.id);
@@ -562,7 +563,7 @@ check("restore button in records for voided sale", saleAction(doc, "data-restore
 check("restore asks 確定恢復 first", $("todaySection", doc).textContent.includes("確定恢復"));
 saleAction(doc, "data-restore-sale-confirm", sale2.id);
 check("restore from records brings revenue back", sb.state.sales[1].voided === false &&
-  JSON.stringify(todayRevenue(sb)) === JSON.stringify({ rev: 170, cups: 2, count: 2 }));
+  JSON.stringify(todayRevenue(sb)) === JSON.stringify({ rev: 180, cups: 2, count: 2 }));
 
 // ---- Test 12: delete asks for confirmation, undo toast, 已刪除品項 restores at original position ----
 click($("editBtn", doc));
@@ -633,7 +634,7 @@ ctx = loadFresh(store);
 sb = ctx.sb; doc = ctx.doc;
 check("reload keeps 2 sales", sb.state.sales.length === 2);
 check("reload keeps 16-item menu (incl. 四季春）", sb.liveMenu().length === 16);
-check("reload keeps revenue $170", todayRevenue(sb).rev === 170, todayRevenue(sb));
+check("reload keeps revenue $180", todayRevenue(sb).rev === 180, todayRevenue(sb));
 // v1.3-shaped stored data (string ids, cat, ts/orderNo, deletedMenu array)
 const store2 = makeStore();
 const v13menu = [
@@ -777,8 +778,8 @@ check("× closes sheet without sale", sb.state.sales.length === 0 && $("sheetRoo
 // ---- Test 18: v27 port — one-char labels, no $, green cash box, 鍵/收, done screen, 合/編, bold+big numbers, bigger records ----
 check("money() has no $: 1234 -> 1,234, 0 -> 0", sb.money(1234) === "1,234" && sb.money(0) === "0", sb.money(1234));
 check("no currency $ in index.html", !/\$\d/.test(html) && !html.includes('"$"'));
-check("sw.js cache is v7", fs.readFileSync(path.join(__dirname, "sw.js"), "utf8").includes("xindian-cashregister-v7"));
-check("main screen 點 label in static HTML", html.includes('<span class="total-label">點</span>'));
+check("sw.js cache is v8", fs.readFileSync(path.join(__dirname, "sw.js"), "utf8").includes("xindian-cashregister-v8"));
+check("main screen has no 點 label (removed)", !html.includes('<span class="total-label">點</span>'));
 
 ctx = loadFresh(makeStore());
 sb = ctx.sb; doc = ctx.doc;
@@ -789,7 +790,7 @@ check("main screen total has no $", $("totalAmount", doc).textContent === "65");
 sb.openSheet();
 check("sheet label +收", $("sheetRoot", doc).innerHTML.includes(">+收</label>"));
 check("sheet label -點", $("sheetRoot", doc).innerHTML.includes('<p class="due-label">-點</p>'));
-check("sheet discount button is 折扣", $("addDiscountBtn", doc).textContent === "折扣");
+check("sheet has no 折扣 button", !$("sheetRoot", doc).querySelector("#addDiscountBtn"));
 check("sheet keyboard toggle shows 鍵", $("keyboardBtn", doc).textContent === "鍵");
 sb.tapBill(100);
 check("sheet =找 shows 35 once received is enough", $("sheetRoot", doc).querySelector(".sheet-change-label").textContent === "=找" &&
@@ -822,7 +823,7 @@ check("done sums: first row +收 100, second row -點 65, no dot between", (() =
     t1.indexOf("·") === -1 && t2.indexOf("·") === -1 &&
     !rows[0].className.includes("has-discount");
 })());
-check("total amount 52px font-black", /\.total-amount\{[^}]*font-size:52px/.test(styleText) &&
+check("total amount 100px font-black", /\.total-amount\{[^}]*font-size:100px/.test(styleText) &&
   /\.total-amount\{[^}]*font-weight:900/.test(styleText));
 check("tile price 20px font-black", /\.tile-price\{[^}]*font-size:20px/.test(styleText) &&
   /\.tile-price\{[^}]*font-weight:900/.test(styleText));
@@ -830,31 +831,28 @@ check("tile price soldout stays 16px/600", /\.tile\.soldout \.tile-price\{font-s
 check("today amount 30px font-black", /\.today-amount\{[^}]*font-size:30px/.test(styleText) &&
   /\.today-amount\{[^}]*font-weight:900/.test(styleText));
 check("today meta numbers 18px font-black", /\.today-meta \.num\{font-size:18px;font-weight:900\}/.test(styleText));
-check("sheet labels +收/-點 are 24px, =找 is 28px", /\.due-label\{[^}]*font-size:24px/.test(styleText) &&
-  /\.sheet-change-label\{[^}]*font-size:28px/.test(styleText) &&
+check("sheet labels +收/-點/=找 are 24px", /\.due-label\{[^}]*font-size:24px/.test(styleText) &&
+  /\.sheet-change-label\{[^}]*font-size:24px/.test(styleText) &&
   /\.received-head label\{[^}]*font-size:24px/.test(styleText));
-check("done 找 label 36px, number 42px", /\.done-change-label\{[^}]*font-size:36px/.test(styleText) &&
-  /\.done-change\{[^}]*font-size:42px/.test(styleText));
-check("done sums labels 32px, numbers 42px", /\.done-sums\{[^}]*font-size:32px/.test(styleText) &&
-  /\.done-sums \.num\{font-size:42px\}/.test(styleText));
-check("done sums with discount shrink to 24px/32px", /\.done-sums\.has-discount\{font-size:24px\}/.test(styleText) &&
-  /\.done-sums\.has-discount \.num\{font-size:32px\}/.test(styleText));
+check("done 找 label 32px, number 110px", /\.done-change-label\{[^}]*font-size:32px/.test(styleText) &&
+  /\.done-change\{[^}]*font-size:110px/.test(styleText));
+check("done sums labels 32px, numbers 110px", /\.done-sums\{[^}]*font-size:32px/.test(styleText) &&
+  /\.done-sums \.num\{[^}]*font-size:110px/.test(styleText));
+check("no has-discount rules left in CSS", !styleText.includes("has-discount"));
 check("records bigger: time 16, summary 18, total 20, detail 18", /\.sale-time\{[^}]*font-size:16px/.test(styleText) &&
   /\.sale-summary\{[^}]*font-size:18px/.test(styleText) &&
   /\.sale-total\{[^}]*font-size:20px/.test(styleText) &&
   /\.sale-detail\{[^}]*font-size:18px/.test(styleText));
 
-// discounted sale -> has-discount sums with 折扣, records detail keeps 合計/現金收款/找零 labels
+// no-discount sale -> sums have no has-discount class, no 折扣 anywhere; records detail keeps 合計/現金收款/找零 labels
 ctx = loadFresh(makeStore());
 sb = ctx.sb; doc = ctx.doc;
 sb.addToCart(1); sb.addToCart(1); // 紅茶×2 60
 sb.openSheet();
-click($("addDiscountBtn", doc));
-setInput($("discountInput", doc), "10");
-checkoutWith(sb, doc, 100); // total 50, change 50
-check("discounted done sums have has-discount class", doc.querySelector(".done-sums").className.includes("has-discount"));
-check("discounted done sums show 折扣 10 in second row", doc.querySelector(".done-sums.second").textContent.includes("折扣") &&
-  doc.querySelector(".done-sums.second").textContent.includes("10"));
+checkoutWith(sb, doc, 100); // total 60, change 40
+check("done sums have no has-discount class", !doc.querySelector(".done-sums").className.includes("has-discount"));
+check("done sums show no 折扣, change 40", !doc.querySelector(".done-sums.second").textContent.includes("折扣") &&
+  doc.querySelector(".done-change").textContent === "40");
 click($("nextOrderBtn", doc));
 openRecords(doc);
 openSaleRow(doc, 1);
@@ -869,12 +867,12 @@ check("v5: STORAGE_KEY is xindian_cashregister_v3",
   html.includes('var STORAGE_KEY = "xindian_cashregister_v3"'));
 check("v5: service-worker registration present",
   html.includes('navigator.serviceWorker.register("../../sw.js")'));
-check("v5: header comment says 1.8", html.includes("新店收銀機 1.8"));
-check("v5: export app tag is xindian-cashregister", html.includes('app: "xindian-cashregister"'));
+check("v5: no stale 1.8 version comment", !html.includes("新店收銀機 1.8"));
+check("v5: export app tag is xin-dian-shou-yin-ji-v14-offline", html.includes('app: "xin-dian-shou-yin-ji-v14-offline"'));
 check("v5: no 清空 anywhere in HTML", !html.includes("清空"));
 ctx = loadFresh(makeStore());
 sb = ctx.sb; doc = ctx.doc;
-check("v5: static main total label is 點", html.includes('<span class="total-label">點</span>'));
+check("v5: static main total has no 點 label", !html.includes('<span class="total-label">點</span>'));
 check("v5: static clear button is 清", html.includes('id="clearBtn">清</button>'));
 sb.addToCart(1); // 紅茶 $30
 sb.addToCart(6); // 水果茶 $60 -> total 90
@@ -894,8 +892,8 @@ check("v5: done 找 row shows 10 below the sums",
 
 // ---- Test 20: v6-v15 port of the v14 offline-board v4 copy ----
 // v6/v10/v12: bills bigger (padding 20px, 24px). v7/v9: quick row + confirm back to
-// small. v8: 收款 button bigger. v13/v14: 找 label 32px, two levels over 點 24px.
-// v15: received box number 34px, box taller (line-height 42px).
+// small. v8: 收款 button 110x110, font 70px. v13/v14: 找 label 24px, same as 點 24px.
+// v15: received box number 64px.
 check("v6-v15: bills padding 20px, font 24px", /\.bills button\{[^}]*padding:20px 0/.test(styleText) &&
   /\.bills button\{[^}]*font-size:24px/.test(styleText));
 check("v6-v15: quick row stays small (padding 12px, no font-size)",
@@ -905,29 +903,30 @@ check("v6-v15: confirm button stays small (padding 16px, font 20px)",
   /\.btn-confirm\{[^}]*padding:16px 0/.test(styleText) &&
   /\.btn-confirm\{[^}]*font-size:20px/.test(styleText) &&
   !styleText.includes(".sheet-body .btn-confirm"));
-check("v6-v15: 收款 button bigger (padding 18px 30px, font 24px)",
-  /\.btn-checkout\{[^}]*padding:18px 30px/.test(styleText) &&
-  /\.btn-checkout\{[^}]*font-size:24px/.test(styleText));
-check("v6-v15: =找 label 28px, 點 label 24px",
-  /\.sheet-change-label\{[^}]*font-size:28px/.test(styleText) &&
+check("v6-v15: 收款 button 110x110, font 70px",
+  /\.btn-checkout\{[^}]*width:110px/.test(styleText) &&
+  /\.btn-checkout\{[^}]*height:110px/.test(styleText) &&
+  /\.btn-checkout\{[^}]*font-size:70px/.test(styleText));
+check("v6-v15: =找 label 24px, -點 label 24px",
+  /\.sheet-change-label\{[^}]*font-size:24px/.test(styleText) &&
   /\.due-label\{[^}]*font-size:24px/.test(styleText));
-check("v6-v15: received box number 34px, display line-height 42px (box taller)",
-  /\.received-display\{[^}]*font-size:34px/.test(styleText) &&
-  /\.received-display\{[^}]*line-height:42px/.test(styleText) &&
-  /\.received-input\{[^}]*font-size:34px/.test(styleText));
+check("v6-v15: received box number 64px",
+  /\.received-display\{[^}]*font-size:64px/.test(styleText) &&
+  /\.received-input\{[^}]*font-size:64px/.test(styleText));
 check("v6-v15: 1.3 deletedMenu migration block kept", html.includes("舊版 1.3 的已刪除品項") &&
   html.includes("if (Array.isArray(p.deletedMenu))"));
-check("v6-v15: backup filename is 新店收銀機備份-",
-  html.includes('a.download = "新店收銀機備份-"'));
+check("v6-v15: backup filename is 新店收銀機v14備份-",
+  html.includes('a.download = "新店收銀機v14備份-"'));
 
 
 // ---- Test 21: v16-v23 port of the v14 offline-board v4 copy ----
 // v16/v17: 收款 button -> 收, min-width 108px. v22: 收 -> 好.
 // v18: done sums 收 before 點. v19: equation -點 / =找.
 // v20/v23: done 收/點 amounts have no thousands comma. v21/v22: total 52px.
-check("v16-v23: main button text is 好, aria-label 收款結帳 kept, min-width 108px",
+check("v16-v23: main button text is 好, aria-label 收款結帳 kept, 110x110",
   html.includes('id="checkoutBtn" aria-label="收款結帳" disabled>好</button>') &&
-  /\.btn-checkout\{[^}]*min-width:108px/.test(styleText));
+  /\.btn-checkout\{[^}]*width:110px/.test(styleText) &&
+  /\.btn-checkout\{[^}]*height:110px/.test(styleText));
 ctx = loadFresh(makeStore());
 sb = ctx.sb; doc = ctx.doc;
 sb.addToCart(15); // 臭豆腐大 $100
@@ -955,26 +954,27 @@ check("v16-v23: done change label is =找 (red), number 970", (() => {
   return !!line && line.querySelector(".done-change-label").textContent === "=找" &&
     line.querySelector(".done-change").textContent === "970";
 })());
-check("v16-v23: total amount 52px font-black", /\.total-amount\{[^}]*font-size:52px/.test(styleText) &&
+check("v16-v23: total amount 100px font-black", /\.total-amount\{[^}]*font-size:100px/.test(styleText) &&
   /\.total-amount\{[^}]*font-weight:900/.test(styleText));
 
 // ---- Test 22: v24-v38 port of the v14 offline-board v4 copy ----
 // v24: sheet also an equation (+收/-點/=找). v25/v32: sheet + done items lose ×.
 // v26/v27: done +收, color swap (收 green, 點 blue). v28: main total no comma.
-// v29/v31: done three rows, equal 10px gaps, centered. v30: 找 number 42px = 收.
+// v29/v31: done three rows, 2px gaps (first row 12px), centered. v30: 找 number 110px = 收.
 // v33/v34: items joiner 、 -> space (sheet + done). v35/v37/v38: sheet top-right
 // 還差 removed, red 找 added, label =找, smaller (28px/32px). v36: 份 removed.
 check("v24-v38: itemsLineHTML takes (lines, sep, joiner)",
   html.includes("function itemsLineHTML(lines, sep, joiner)"));
-check("v24-v38: done rows equal 10px gaps",
-  /\.done-sums\.second\{margin-top:10px\}/.test(styleText) &&
-  /\.done-change-row\{margin-top:10px/.test(styleText));
+check("v24-v38: done rows 2px gaps (first row 12px)",
+  /\.done-sums\{margin-top:12px/.test(styleText) &&
+  /\.done-sums\.second\{margin-top:2px\}/.test(styleText) &&
+  /\.done-change-row\{margin-top:2px/.test(styleText));
 check("v24-v38: done rows centered",
   /\.done-sums\{[^}]*text-align:center/.test(styleText) &&
   /\.done-change-row\{[^}]*justify-content:center/.test(styleText));
-check("v24-v38: done 找 number 42px equals 收 number 42px",
-  /\.done-change\{[^}]*font-size:42px/.test(styleText) &&
-  /\.done-sums \.num\{font-size:42px\}/.test(styleText));
+check("v24-v38: done 找 number 110px equals 收 number 110px",
+  /\.done-change\{[^}]*font-size:110px/.test(styleText) &&
+  /\.done-sums \.num\{[^}]*font-size:110px/.test(styleText));
 check("v24-v38: sheet =找 is red",
   /\.sheet-change-label\{[^}]*color:var\(--change\)/.test(styleText) &&
   /\.sheet-change-amount\{[^}]*color:var\(--change\)/.test(styleText));
