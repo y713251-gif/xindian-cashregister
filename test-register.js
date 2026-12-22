@@ -764,7 +764,7 @@ check("× closes sheet without sale", sb.state.sales.length === 0 && $("sheetRoo
 // ---- Test 18: v27 port — one-char labels, no $, green cash box, 鍵/收, done screen, 合/編, bold+big numbers, bigger records ----
 check("money() has no $: 1234 -> 1,234, 0 -> 0", sb.money(1234) === "1,234" && sb.money(0) === "0", sb.money(1234));
 check("no currency $ in index.html", !/\$\d/.test(html) && !html.includes('"$"'));
-check("sw.js cache is v5", fs.readFileSync(path.join(__dirname, "sw.js"), "utf8").includes("xindian-cashregister-v5"));
+check("sw.js cache is v6", fs.readFileSync(path.join(__dirname, "sw.js"), "utf8").includes("xindian-cashregister-v6"));
 check("main screen 點 label in static HTML", html.includes('<span class="total-label">點</span>'));
 
 ctx = loadFresh(makeStore());
@@ -815,8 +815,8 @@ check("tile price soldout stays 16px/600", /\.tile\.soldout \.tile-price\{font-s
 check("today amount 30px font-black", /\.today-amount\{[^}]*font-size:30px/.test(styleText) &&
   /\.today-amount\{[^}]*font-weight:900/.test(styleText));
 check("today meta numbers 18px font-black", /\.today-meta \.num\{font-size:18px;font-weight:900\}/.test(styleText));
-check("sheet labels 收/點/找 are 24px", /\.due-label\{[^}]*font-size:24px/.test(styleText) &&
-  /\.change-label\{[^}]*font-size:24px/.test(styleText) &&
+check("sheet labels 收/點 are 24px, 找 is 32px (two levels bigger)", /\.due-label\{[^}]*font-size:24px/.test(styleText) &&
+  /\.change-label\{[^}]*font-size:32px/.test(styleText) &&
   /\.received-head label\{[^}]*font-size:24px/.test(styleText));
 check("done 找 label 36px, number 60px", /\.done-change-label\{[^}]*font-size:36px/.test(styleText) &&
   /\.done-change\{[^}]*font-size:60px/.test(styleText));
@@ -854,7 +854,7 @@ check("v5: STORAGE_KEY is xindian_cashregister_v3",
   html.includes('var STORAGE_KEY = "xindian_cashregister_v3"'));
 check("v5: service-worker registration present",
   html.includes('navigator.serviceWorker.register("../../sw.js")'));
-check("v5: header comment says 1.5", html.includes("新店收銀機 1.5"));
+check("v5: header comment says 1.6", html.includes("新店收銀機 1.6"));
 check("v5: export app tag is xindian-cashregister", html.includes('app: "xindian-cashregister"'));
 check("v5: no 清空 anywhere in HTML", !html.includes("清空"));
 ctx = loadFresh(makeStore());
@@ -874,6 +874,34 @@ check("v5: done sums start with 點 90 收 100",
   /點\s*90\s+收\s*100/.test(doc.querySelector(".done-sums").textContent));
 check("v5: done 找 row shows 10 below the sums",
   doc.querySelector(".done-change-row").querySelector(".done-change").textContent === "10");
+
+// ---- Test 20: v6-v15 port of the v14 offline-board v4 copy ----
+// v6/v10/v12: bills bigger (padding 20px, 24px). v7/v9: quick row + confirm back to
+// small. v8: 收款 button bigger. v13/v14: 找 label 32px, two levels over 點 24px.
+// v15: received box number 34px, box taller (line-height 42px).
+check("v6-v15: bills padding 20px, font 24px", /\.bills button\{[^}]*padding:20px 0/.test(styleText) &&
+  /\.bills button\{[^}]*font-size:24px/.test(styleText));
+check("v6-v15: quick row stays small (padding 12px, no font-size)",
+  /\.quick-row button\{[^}]*padding:12px 0/.test(styleText) &&
+  !/\.quick-row button\{[^}]*font-size:/.test(styleText));
+check("v6-v15: confirm button stays small (padding 16px, font 20px)",
+  /\.btn-confirm\{[^}]*padding:16px 0/.test(styleText) &&
+  /\.btn-confirm\{[^}]*font-size:20px/.test(styleText) &&
+  !styleText.includes(".sheet-body .btn-confirm"));
+check("v6-v15: 收款 button bigger (padding 18px 30px, font 24px)",
+  /\.btn-checkout\{[^}]*padding:18px 30px/.test(styleText) &&
+  /\.btn-checkout\{[^}]*font-size:24px/.test(styleText));
+check("v6-v15: 找 label 32px, 點 label 24px (找 two levels bigger)",
+  /\.change-label\{[^}]*font-size:32px/.test(styleText) &&
+  /\.due-label\{[^}]*font-size:24px/.test(styleText));
+check("v6-v15: received box number 34px, display line-height 42px (box taller)",
+  /\.received-display\{[^}]*font-size:34px/.test(styleText) &&
+  /\.received-display\{[^}]*line-height:42px/.test(styleText) &&
+  /\.received-input\{[^}]*font-size:34px/.test(styleText));
+check("v6-v15: 1.3 deletedMenu migration block kept", html.includes("舊版 1.3 的已刪除品項") &&
+  html.includes("if (Array.isArray(p.deletedMenu))"));
+check("v6-v15: backup filename is 新店收銀機備份-",
+  html.includes('a.download = "新店收銀機備份-"'));
 
 console.log(failures === 0 ? "\nALL TESTS PASSED" : "\n" + failures + " TEST(S) FAILED");
 process.exit(failures === 0 ? 0 : 1);
