@@ -13,6 +13,15 @@
 // v2.3 port: native Android TTS bridge (AndroidTTS) for custom items with no
 // pre-recorded audio — WebView has no usable speechSynthesis; sw.js cache v12;
 // versionCode 14, versionName 2.3; STORAGE_KEY still v3.
+// v2.5 port of the 點收找 live copy (built Taipei 2026-12-23 07:33): 20 themes
+// (6 old + 6 ultra + van-gogh + 5 night + 2 jun- designs; 老街收據/故宮金/
+// 多巴胺/最強模式/超級省電 removed); 強介面 default on, 更強選單 default off,
+// music + Spotify default off and mutually exclusive, 全支付掃碼 default on
+// (demo only, no real charge); today row wraps (44,935/119筆/712杯 fits);
+// speechQueueAudio element added (47 inlined MP3 blobs, all distinct ID3,
+// 48 <audio> tags total); 1.3 deletedMenu migration kept OUTSIDE the sales
+// forEach (v2.4 caught it inside: it ran once per sale and duplicated the
+// deleted item); sw.js cache v14; versionCode 16, versionName 2.5.
 // v2.4 port of the 點收找 v88 copy: checkout-sheet items row is a speak button
 // (sheetItemsBtn, speakItemsQty shared with the done screen); the v2.2 MIME fix
 // (data:audio/mpeg, 0 octet-stream) and the v2.3 AndroidTTS bridge are kept
@@ -819,7 +828,7 @@ check("× closes sheet without sale", sb.state.sales.length === 0 && $("sheetRoo
 // ---- Test 18: v27 port — one-char labels, no $, green cash box, 鍵/收, done screen, 合/編, bold+big numbers, bigger records ----
 check("money() has no $: 1234 -> 1,234, 0 -> 0", sb.money(1234) === "1,234" && sb.money(0) === "0", sb.money(1234));
 check("no currency $ in index.html", !/\$\d/.test(html) && !html.includes('"$"'));
-check("sw.js cache is v13", fs.readFileSync(path.join(__dirname, "sw.js"), "utf8").includes("xindian-cashregister-v13"));
+check("sw.js cache is v14", fs.readFileSync(path.join(__dirname, "sw.js"), "utf8").includes("xindian-cashregister-v14"));
 check("main screen has no 點 label (removed)", !html.includes('<span class="total-label">點</span>'));
 
 ctx = loadFresh(makeStore());
@@ -937,9 +946,14 @@ check("v5: done 找 row shows 10 below the sums",
 // v15: received box number 64px.
 check("v6-v15: bills padding 20px, font 24px", /\.bills button\{[^}]*padding:20px 0/.test(styleText) &&
   /\.bills button\{[^}]*font-size:24px/.test(styleText));
-check("v6-v15: quick row stays small (padding 12px, no font-size)",
-  /\.quick-row button\{[^}]*padding:12px 0/.test(styleText) &&
-  !/\.quick-row button\{[^}]*font-size:/.test(styleText));
+check("v6-v15: quick row stays small (padding 12px, no font-size)", (() => {
+  // base rule is still small; 強介面 (default on) enlarges it via its own
+  // :root[data-strong="1"] override -- that is intentional, not a regression
+  const base = styleText.match(/\.quick-row button\{[^}]*\}/);
+  const strong = styleText.match(/:root\[data-strong="1"\] \.quick-row button\{[^}]*\}/);
+  return !!base && /padding:12px 0/.test(base[0]) && !/font-size:/.test(base[0]) &&
+    !!strong && /font-size:21px/.test(strong[0]);
+})());
 check("v6-v15: confirm button stays small (padding 16px, font 20px)",
   /\.btn-confirm\{[^}]*padding:16px 0/.test(styleText) &&
   /\.btn-confirm\{[^}]*font-size:20px/.test(styleText) &&
@@ -1073,8 +1087,12 @@ check("v87: 48 audio tags, 47 distinct inlined MP3 blobs as data:audio/mpeg", ((
   const blobs = [...html.matchAll(/data:audio\/mpeg;base64,([A-Za-z0-9+/=]+)/g)];
   const crypto = require("crypto");
   const distinct = new Set(blobs.map((b) => crypto.createHash("sha256").update(Buffer.from(b[1], "base64")).digest("hex")));
-  return tags.length === 48 && blobs.length === 48 && distinct.size === 47 &&
-    blobs.every((b) => Buffer.from(b[1], "base64").subarray(0, 3).toString() === "ID3");
+  // v2.5: the 48th tag is the dynamic <audio id="speechQueueAudio"> player
+  // (no src of its own); the 47 inlined blobs are all distinct ID3 MP3s
+  const bare = tags.filter((t) => !t[0].includes("data:audio"));
+  return tags.length === 48 && blobs.length === 47 && distinct.size === 47 &&
+    blobs.every((b) => Buffer.from(b[1], "base64").subarray(0, 3).toString() === "ID3") &&
+    bare.length === 1 && bare[0][0].includes('id="speechQueueAudio"');
 })());
 check("v87: no data:application/octet-stream audio left (WebView/Chrome refuses it, silent)",
   !html.includes("data:application/octet-stream")); 
@@ -1214,6 +1232,51 @@ check("v88: sheet items row still shows the items line (no layout change)", (() 
   sb.openSheet();
   const t = $("sheetRoot", doc).querySelector(".sheet-items").textContent;
   return t.includes("紅茶") && t.includes("青茶");
+})());
+
+// ---- Test 26: v2.5 port of the 點收找 live copy (2026-12-23 07:33) ----
+check("v2.5: 20 themes in THEME_OPTIONS, in order", (() => {
+  const m = code.match(/var THEME_OPTIONS = \[([^\]]*)\]/);
+  if (!m) return false;
+  const names = m[1].split(",").map((s) => s.trim().replace(/"/g, ""));
+  return names.length === 20 && JSON.stringify(names) === JSON.stringify([
+    "dark", "light", "black-yellow", "neon-pink", "flame", "neon-blue",
+    "ultra-green", "pure-black", "ultra-pink", "ultra-red", "ultra-yellow",
+    "ultra-cyan", "van-gogh", "night-red", "night-yellow", "night-cyan",
+    "night-blue", "night-purple", "jun-coast", "jun-vinyl",
+  ]);
+})());
+check("v2.5: 20 theme buttons on screen", (html.match(/data-theme-choice="/g) || []).length === 20);
+check("v2.5: removed themes are gone (老街收據/故宮金/多巴胺/最強模式/超級省電)",
+  !html.includes("老街收據") && !html.includes("故宮金") && !html.includes("多巴胺") &&
+  !html.includes("最強模式") && !html.includes("超級省電"));
+check("v2.5: 8 sound options", (html.match(/data-sound="/g) || []).length === 8);
+check("v2.5: 強介面 default on, 更強選單 default off",
+  html.includes('document.documentElement.setAttribute("data-strong", savedStrong === "0" ? "0" : "1")') &&
+  html.includes('document.documentElement.setAttribute("data-menu-strong", savedMenuStrong === "1" ? "1" : "0")'));
+check("v2.5: music + Spotify default off and mutually exclusive",
+  code.includes('var musicChoice = "0"') && code.includes('var spotifyChoice = "0"') &&
+  code.includes('if (musicChoice === "1" && spotifyChoice === "1") spotifyChoice = "0"'));
+check("v2.5: Spotify playlist is lofi beats 37i9dQZF1DWWQRwui0ExPn",
+  html.includes("spotify:playlist:37i9dQZF1DWWQRwui0ExPn"));
+check("v2.5: 全支付掃碼 default on (demo only)",
+  code.includes('var pxpayChoice = "1"') && code.includes('if (localStorage.getItem(PXPAY_KEY) === "0") pxpayChoice = "0"'));
+check("v2.5: today row wraps instead of clipping (44,935/119筆/712杯)",
+  /\.today-btn\{[^}]*flex-wrap:wrap/.test(styleText) &&
+  styleText.includes("今日那排一定放得下"));
+check("v2.5: STORAGE_KEY is still v3, Space key is gone",
+  code.includes('var STORAGE_KEY = "xindian_cashregister_v3"') &&
+  !html.includes("xin-dian-shou-yin-ji-v14-offline-v4-fu-ben-space-v1"));
+check("v2.5: 1.3 deletedMenu migration sits OUTSIDE the sales forEach", (() => {
+  const mig = code.indexOf("舊版 1.3 的已刪除品項");
+  if (mig < 0) return false;
+  const salesForEach = code.indexOf("p.sales.forEach");
+  const forEachClose = code.indexOf("\n  });", salesForEach);
+  return mig > forEachClose;
+})());
+check("v2.5: sw.js cache is v14", (() => {
+  const sw = fs.readFileSync(path.join(__dirname, "sw.js"), "utf8");
+  return sw.includes('var CACHE = "xindian-cashregister-v14"');
 })());
 
 console.log(failures === 0 ? "\nALL TESTS PASSED" : "\n" + failures + " TEST(S) FAILED");

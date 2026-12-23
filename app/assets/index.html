@@ -8,12 +8,18 @@
 /* 配色先套上再畫畫面，免得打開時先閃一下另一種顏色 */
 try {
   var savedTheme = localStorage.getItem("xindian_cashregister_v3-theme");
-  var themeNames = ["dark", "light", "black-yellow", "neon-pink", "flame", "neon-blue"];
+  var themeNames = ["dark", "light", "black-yellow", "neon-pink", "flame", "neon-blue", "ultra-green", "pure-black", "ultra-pink", "ultra-red", "ultra-yellow", "ultra-cyan", "van-gogh", "night-red", "night-yellow", "night-cyan", "night-blue", "night-purple", "jun-coast", "jun-vinyl"];
   var initialTheme = themeNames.indexOf(savedTheme) !== -1 ? savedTheme : "dark";
   document.documentElement.setAttribute("data-theme", initialTheme);
+  var savedStrong = localStorage.getItem("xindian_cashregister_v3-strong");
+  document.documentElement.setAttribute("data-strong", savedStrong === "0" ? "0" : "1");
+  var savedMenuStrong = localStorage.getItem("xindian_cashregister_v3-menu-strong");
+  document.documentElement.setAttribute("data-menu-strong", savedMenuStrong === "1" ? "1" : "0");
   document.getElementById("colorSchemeMeta").setAttribute("content", initialTheme === "light" ? "light" : "dark");
 } catch (e) {
   document.documentElement.setAttribute("data-theme", "dark");
+  document.documentElement.setAttribute("data-strong", "1");
+  document.documentElement.setAttribute("data-menu-strong", "0");
 }
 </script>
 <link rel="icon" href="data:,">
@@ -22,8 +28,9 @@ try {
   /* 配色可選：OKX 深色（黑底、白字、亮綠主色，找零粉紅）、
      原來淺色（白底、藍字、黃色主色、綠色收款、紅色找零），
      再加 4 種更強的：黑黃強對比、霓虹粉紫、烈焰紅黑、螢光藍黑，
-     對比更強、顏色更鮮豔。只換顏色變數，版面、字級、功能不動；
-     沒選過就是深色 */
+     再加 6 種最強的：極亮綠、純黑極白、極粉紫、極紅黑、電光黃、極青藍，
+     對比拉到最滿、顏色最鮮豔；再加梵谷風格、夜視紅黃青藍紫（樣式在最下面）。
+     只換顏色變數，版面、字級、功能不動；沒選過就是深色 */
   :root{
     color-scheme:dark;
     --bg:#000000; --surface:#1a1a1a; --surface-alt:#262626;
@@ -112,6 +119,149 @@ try {
     --received-bg:#000d1f; --sheet-bg:#000a18;
     --toast-bg:#00e5ff; --toast-ink:#001018;
     --confirm-shadow:rgba(0,5,16,.95);
+  }
+  /* 極亮綠：純黑底、螢光綠主色與收款、桃紅找零，比 OKX 深色更亮更綠 */
+  :root[data-theme="ultra-green"]{
+    color-scheme:dark;
+    --bg:#000000; --surface:#031a08; --surface-alt:#062b10;
+    --text:#ffffff; --dim:#b6ffc4; --border:#00ff41;
+    --accent:#00ff41; --on-accent:#000000; --brand-ink:#007a29;
+    --ink:#39ff6a; --danger:#ff2079; --change:#ff2079;
+    --cash:#00ff41; --on-cash:#000000; --cash-ink:#39ff6a;
+    --on-danger:#ffffff; --on-cash-ink:#000000;
+    --step-minus-bg:#000000; --step-minus-ink:#39ff6a;
+    --bill-on-bg:#ffffff; --bill-on-ink:#003d12;
+    --received-bg:#001a06; --sheet-bg:#021207;
+    --toast-bg:#00ff41; --toast-ink:#000000;
+    --confirm-shadow:rgba(0,0,0,.95);
+  }
+  /* 純黑極白：最深的黑底、純白字與主色、紅色找零，對比拉到最滿 */
+  :root[data-theme="pure-black"]{
+    color-scheme:dark;
+    --bg:#000000; --surface:#0a0a0a; --surface-alt:#141414;
+    --text:#ffffff; --dim:#e8e8e8; --border:#ffffff;
+    --accent:#ffffff; --on-accent:#000000; --brand-ink:#000000;
+    --ink:#ffffff; --danger:#ff3131; --change:#ff3131;
+    --cash:#ffffff; --on-cash:#000000; --cash-ink:#ffffff;
+    --on-danger:#ffffff; --on-cash-ink:#000000;
+    --step-minus-bg:#000000; --step-minus-ink:#ffffff;
+    --bill-on-bg:#ff3131; --bill-on-ink:#ffffff;
+    --received-bg:#000000; --sheet-bg:#000000;
+    --toast-bg:#ffffff; --toast-ink:#000000;
+    --confirm-shadow:rgba(0,0,0,.95);
+  }
+  /* 極粉紫：近黑深紫底、電光粉主色、紫色收款、青色找零，比霓虹粉紫更強 */
+  :root[data-theme="ultra-pink"]{
+    color-scheme:dark;
+    --bg:#0d0014; --surface:#2b0040; --surface-alt:#3d0059;
+    --text:#ffffff; --dim:#ffc7f4; --border:#ff00d4;
+    --accent:#ff00d4; --on-accent:#1a0024; --brand-ink:#a1008f;
+    --ink:#ff4de1; --danger:#ff3860; --change:#00f0ff;
+    --cash:#b400ff; --on-cash:#ffffff; --cash-ink:#e08cff;
+    --on-danger:#ffffff; --on-cash-ink:#1a0024;
+    --step-minus-bg:#0d0014; --step-minus-ink:#ff4de1;
+    --bill-on-bg:#ffffff; --bill-on-ink:#4a0066;
+    --received-bg:#1c0030; --sheet-bg:#160026;
+    --toast-bg:#ff00d4; --toast-ink:#1a0024;
+    --confirm-shadow:rgba(13,0,20,.95);
+  }
+  /* 極紅黑：純黑底、飽和紅主色與收款、亮黃找零，比烈焰紅黑更強 */
+  :root[data-theme="ultra-red"]{
+    color-scheme:dark;
+    --bg:#000000; --surface:#1f0005; --surface-alt:#33000a;
+    --text:#ffffff; --dim:#ffc9d1; --border:#ff0033;
+    --accent:#ff0033; --on-accent:#ffffff; --brand-ink:#c4002b;
+    --ink:#ff4d6d; --danger:#ff9500; --change:#ffe600;
+    --cash:#ff0033; --on-cash:#ffffff; --cash-ink:#ff7089;
+    --on-danger:#000000; --on-cash-ink:#33000a;
+    --step-minus-bg:#000000; --step-minus-ink:#ff4d6d;
+    --bill-on-bg:#ffffff; --bill-on-ink:#80001a;
+    --received-bg:#170004; --sheet-bg:#120003;
+    --toast-bg:#ff0033; --toast-ink:#ffffff;
+    --confirm-shadow:rgba(0,0,0,.95);
+  }
+  /* 電光黃：純黑底、純黃字與主色、紅色找零，比黑黃強對比更強 */
+  :root[data-theme="ultra-yellow"]{
+    color-scheme:dark;
+    --bg:#000000; --surface:#1a1a00; --surface-alt:#2b2b00;
+    --text:#ffffff; --dim:#ffffb3; --border:#ffff00;
+    --accent:#ffff00; --on-accent:#000000; --brand-ink:#7a5c00;
+    --ink:#ffff00; --danger:#ff3131; --change:#ff3131;
+    --cash:#ffff00; --on-cash:#000000; --cash-ink:#ffff00;
+    --on-danger:#ffffff; --on-cash-ink:#000000;
+    --step-minus-bg:#000000; --step-minus-ink:#ffff00;
+    --bill-on-bg:#ffffff; --bill-on-ink:#000000;
+    --received-bg:#141400; --sheet-bg:#0d0d00;
+    --toast-bg:#ffff00; --toast-ink:#000000;
+    --confirm-shadow:rgba(0,0,0,.95);
+  }
+  /* 極青藍：純黑底、純青主色、亮藍收款、桃紅找零，比螢光藍黑更強 */
+  :root[data-theme="ultra-cyan"]{
+    color-scheme:dark;
+    --bg:#000000; --surface:#001a1f; --surface-alt:#002b33;
+    --text:#ffffff; --dim:#b3fbff; --border:#00ffff;
+    --accent:#00ffff; --on-accent:#000000; --brand-ink:#006d8f;
+    --ink:#4dffff; --danger:#ff2e88; --change:#ff2e88;
+    --cash:#00e5ff; --on-cash:#000000; --cash-ink:#4dffff;
+    --on-danger:#ffffff; --on-cash-ink:#000000;
+    --step-minus-bg:#000000; --step-minus-ink:#4dffff;
+    --bill-on-bg:#ffffff; --bill-on-ink:#004d5c;
+    --received-bg:#00141a; --sheet-bg:#000d12;
+    --toast-bg:#00ffff; --toast-ink:#000000;
+    --confirm-shadow:rgba(0,0,0,.95);
+  }
+  /* 梵谷風格：星夜藍底、向日葵黃主色、麥田金字、罌粟橘找零、麥穗綠收款，
+     再疊上旋渦星空跟斜向筆觸的底紋；字跟按鈕對比照樣拉滿、看得清楚 */
+  :root[data-theme="van-gogh"]{
+    color-scheme:dark;
+    --bg:#0b1e4b; --surface:#16295e; --surface-alt:#1d3578;
+    --text:#fff7e0; --dim:#cfd8ff; --border:#f2c230;
+    --accent:#ffc400; --on-accent:#14265c; --brand-ink:#2743a6;
+    --ink:#ffd23f; --danger:#ff6b5e; --change:#ff8c42;
+    --cash:#7ac74f; --on-cash:#10240a; --cash-ink:#a8e063;
+    --on-danger:#2b0a06; --on-cash-ink:#10240a;
+    --step-minus-bg:#0b1e4b; --step-minus-ink:#ffd23f;
+    --bill-on-bg:#ffc400; --bill-on-ink:#14265c;
+    --received-bg:#0a183f; --sheet-bg:#101f4d;
+    --toast-bg:#ffc400; --toast-ink:#14265c;
+    --confirm-shadow:rgba(11,30,75,.95);
+  }
+  :root[data-theme="van-gogh"] body{
+    background-image:
+      radial-gradient(circle at 12% 6%, rgba(255,233,168,.9) 1.5px, transparent 2.5px),
+      radial-gradient(circle at 88% 12%, rgba(255,233,168,.8) 2px, transparent 3px),
+      radial-gradient(circle at 70% 3%, rgba(255,247,224,.7) 1.5px, transparent 2.5px),
+      radial-gradient(ellipse 65% 42% at 88% -6%, rgba(64,110,220,.55), transparent 62%),
+      radial-gradient(ellipse 55% 38% at -4% 22%, rgba(38,70,170,.55), transparent 62%),
+      radial-gradient(ellipse 60% 40% at 105% 78%, rgba(30,60,150,.45), transparent 62%),
+      repeating-linear-gradient(112deg, rgba(255,255,255,.04) 0 7px, rgba(0,0,0,.06) 7px 14px);
+    background-attachment:fixed;
+  }
+  :root[data-theme="van-gogh"] .topbar{background-image:linear-gradient(100deg,#122a66,#0b1e4b 58%,#16306e)}
+  :root[data-theme="van-gogh"] .tile{
+    background-image:repeating-linear-gradient(118deg, rgba(255,233,168,.08) 0 6px, transparent 6px 13px),linear-gradient(145deg,#1d3578,#12265c);
+    box-shadow:inset 0 0 0 2px var(--border);
+  }
+  :root[data-theme="van-gogh"] .tile.selected{
+    background-image:repeating-linear-gradient(118deg, rgba(194,81,31,.28) 0 6px, transparent 6px 13px),linear-gradient(145deg,#ffd23f,#f59e0b);
+    box-shadow:inset 0 0 0 2px var(--on-accent);
+  }
+  :root[data-theme="van-gogh"] .tile.soldout{background-image:none;background:var(--bg);box-shadow:inset 0 0 0 2px var(--border)}
+  :root[data-theme="van-gogh"] .btn-checkout,:root[data-theme="van-gogh"] .btn-confirm{
+    background-image:repeating-linear-gradient(118deg, rgba(194,81,31,.25) 0 7px, transparent 7px 14px),linear-gradient(145deg,#ffd23f,#f59e0b);
+  }
+  :root[data-theme="van-gogh"] .bills button{
+    background-image:repeating-linear-gradient(118deg, rgba(255,233,168,.22) 0 6px, transparent 6px 13px),linear-gradient(145deg,#8fd14f,#5da338);
+  }
+  :root[data-theme="van-gogh"] .bills button.on{background-image:repeating-linear-gradient(118deg, rgba(194,81,31,.25) 0 6px, transparent 6px 13px),linear-gradient(145deg,#ffd23f,#f59e0b)}
+  :root[data-theme="van-gogh"] .sheet{
+    background-image:
+      radial-gradient(ellipse 70% 34% at 92% -4%, rgba(64,110,220,.5), transparent 62%),
+      repeating-linear-gradient(112deg, rgba(255,255,255,.04) 0 7px, rgba(0,0,0,.06) 7px 14px),
+      linear-gradient(165deg,#142a63,#0b1e4b);
+  }
+  :root[data-theme="van-gogh"] .today,:root[data-theme="van-gogh"] .card{
+    background-image:repeating-linear-gradient(118deg, rgba(255,233,168,.06) 0 6px, transparent 6px 13px),linear-gradient(145deg,#1a3068,#12265c);
   }
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
   html{background:var(--bg)}
@@ -345,6 +495,1026 @@ try {
   .modal .cancel{background:var(--surface);box-shadow:inset 0 0 0 1px var(--border);color:var(--text)}
   .modal .confirm{background:var(--accent);color:var(--on-accent)}
   [hidden]{display:none !important}
+
+  /* 強介面 / 更強選單 / 音樂 / Spotify / 全支付掃碼開關：跟聲音、配色同一種排法 */
+  .strong-row,.menu-row,.music-row,.spotify-row,.pxpay-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+  .strong-label,.menu-label,.music-label,.spotify-label,.pxpay-label{font-weight:700;color:var(--ink)}
+  .strong-row button,.menu-row button,.music-row button,.spotify-row button,.pxpay-row button{flex:1 1 auto;background:var(--surface);border-radius:999px;box-shadow:inset 0 0 0 1px var(--border);padding:10px 12px;font-weight:700;color:var(--ink);white-space:nowrap}
+  .strong-row button.on,.menu-row button.on,.music-row button.on,.spotify-row button.on,.pxpay-row button.on{background:var(--accent);color:var(--on-accent);box-shadow:inset 0 0 0 1px var(--accent)}
+  .spotify-box{background:var(--surface);border-radius:16px;box-shadow:inset 0 0 0 1px var(--border);padding:10px}
+  .spotify-box iframe{display:block;width:100%;height:152px;border:0;border-radius:12px}
+  .spotify-box a{display:block;margin-top:8px;text-align:center;font-weight:700;color:var(--ink)}
+
+  /* 強介面（開關開了才套用，關了完全回原樣）：
+     字更大更粗、數字更大更粗、按鈕更大、邊框更粗、對比更強。
+     只改樣式，功能、語音、結帳流程、紀錄都不動 */
+  :root[data-strong="1"]{--surface:#262626;--surface-alt:#333333;--dim:#d9d9d9;--border:#7a7a7a}
+  :root[data-strong="1"][data-theme="light"]{--surface:#e6ecf2;--surface-alt:#d5dfe8;--dim:#2f3b46;--border:#5f7183;--ink:#00429e;--brand-ink:#00429e;--on-accent:#00429e}
+  :root[data-strong="1"][data-theme="black-yellow"]{--surface:#262626;--dim:#ffffff}
+  :root[data-strong="1"][data-theme="neon-pink"]{--surface:#3b1160;--surface-alt:#4d1780;--dim:#f3d1ff}
+  :root[data-strong="1"][data-theme="flame"]{--surface:#380a0a;--surface-alt:#4d0e0e;--dim:#ffd0c4}
+  :root[data-strong="1"][data-theme="neon-blue"]{--surface:#00284d;--surface-alt:#003a6e;--dim:#c4e9ff}
+  :root[data-strong="1"][data-theme="ultra-green"]{--surface:#062b10;--surface-alt:#0a3d18;--dim:#e2ffe8;--border:#00ff41}
+  :root[data-strong="1"][data-theme="pure-black"]{--surface:#141414;--surface-alt:#1f1f1f;--dim:#ffffff;--border:#ffffff}
+  :root[data-strong="1"][data-theme="ultra-pink"]{--surface:#3d0059;--surface-alt:#52007a;--dim:#ffe0f9;--border:#ff00d4}
+  :root[data-strong="1"][data-theme="ultra-red"]{--surface:#33000a;--surface-alt:#47000f;--dim:#ffe3e8;--border:#ff0033}
+  :root[data-strong="1"][data-theme="ultra-yellow"]{--surface:#2b2b00;--surface-alt:#3d3d00;--dim:#ffffd6;--border:#ffff00}
+  :root[data-strong="1"][data-theme="ultra-cyan"]{--surface:#002b33;--surface-alt:#003d47;--dim:#e0fdff;--border:#00ffff}
+  :root[data-strong="1"][data-theme="van-gogh"]{--surface:#1d3578;--surface-alt:#27438c;--dim:#eef1ff;--border:#ffd23f}
+  :root[data-strong="1"] body{font-weight:700}
+  :root[data-strong="1"] button,:root[data-strong="1"] input,:root[data-strong="1"] select{min-height:44px}
+
+  /* 主畫面 */
+  :root[data-strong="1"] .topbar{border-bottom:3px solid var(--border)}
+  :root[data-strong="1"] .toprow{gap:6px;padding-top:12px;padding-bottom:12px}
+  :root[data-strong="1"] .total-amount{font-size:112px}
+  :root[data-strong="1"] .btn-edit{padding:12px 8px;font-size:19px;font-weight:900}
+  :root[data-strong="1"] .btn-edit.on{padding:12px 16px}
+  :root[data-strong="1"] .btn-checkout{width:min(118px,30vw);height:min(118px,30vw);border-radius:36px;font-size:min(78px,20vw);font-weight:900;box-shadow:inset 0 0 0 3px var(--on-accent)}
+  :root[data-strong="1"] .cartline{border-top:2px solid var(--border);padding:9px 0;font-size:17px}
+  :root[data-strong="1"] .cartline p{font-weight:800}
+  :root[data-strong="1"] .btn-clear{padding:8px;font-size:18px;font-weight:900}
+  :root[data-strong="1"] main.wrap{gap:14px;padding-top:14px}
+  :root[data-strong="1"] .grid{gap:10px}
+  :root[data-strong="1"] .tile{height:108px;border-radius:18px;box-shadow:inset 0 0 0 3px var(--border)}
+  :root[data-strong="1"] .tile.selected{box-shadow:inset 0 0 0 3px var(--on-accent)}
+  :root[data-strong="1"] .tile-name{font-size:22px;font-weight:900;line-height:1.2;white-space:nowrap}
+  :root[data-strong="1"] .tile-price{font-size:25px}
+  :root[data-strong="1"] .tile.soldout .tile-price{font-size:18px;font-weight:800}
+  :root[data-strong="1"] .stepper{height:48px;gap:5px;padding:0 7px 7px}
+  :root[data-strong="1"] .stepper button{min-height:40px;border-radius:14px;font-size:25px;font-weight:900}
+  :root[data-strong="1"] .step-qty{min-width:32px;font-size:23px}
+  :root[data-strong="1"] .menu-empty{border-radius:18px;box-shadow:inset 0 0 0 3px var(--border);padding:44px 16px;font-size:19px;font-weight:800}
+  :root[data-strong="1"] .backup-row{gap:10px}
+  :root[data-strong="1"] .backup-row button{box-shadow:inset 0 0 0 2px var(--border);padding:15px 14px;font-size:18px;font-weight:900}
+  :root[data-strong="1"] .backup-note{font-size:15px;font-weight:700}
+  :root[data-strong="1"] .sound-label,:root[data-strong="1"] .theme-label,:root[data-strong="1"] .strong-label,:root[data-strong="1"] .music-label,:root[data-strong="1"] .spotify-label,:root[data-strong="1"] .menu-label,:root[data-strong="1"] .pxpay-label{font-size:19px;font-weight:900}
+  :root[data-strong="1"] .sound-row button,:root[data-strong="1"] .theme-row button,:root[data-strong="1"] .strong-row button,:root[data-strong="1"] .music-row button,:root[data-strong="1"] .spotify-row button,:root[data-strong="1"] .menu-row button,:root[data-strong="1"] .pxpay-row button{box-shadow:inset 0 0 0 2px var(--border);padding:15px 14px;font-size:18px;font-weight:900}
+  :root[data-strong="1"] .sound-row button.on,:root[data-strong="1"] .theme-row button.on,:root[data-strong="1"] .strong-row button.on,:root[data-strong="1"] .music-row button.on,:root[data-strong="1"] .spotify-row button.on,:root[data-strong="1"] .menu-row button.on,:root[data-strong="1"] .pxpay-row button.on{box-shadow:inset 0 0 0 3px var(--on-accent)}
+  :root[data-strong="1"] .storage-warn{font-size:17px;font-weight:900}
+  :root[data-strong="1"] .spotify-box{border-radius:18px;box-shadow:inset 0 0 0 3px var(--border);padding:12px}
+  :root[data-strong="1"] .spotify-box a{font-size:18px;font-weight:900}
+
+  /* 今日營業額與銷售紀錄 */
+  :root[data-strong="1"] .today{border-radius:18px;box-shadow:inset 0 0 0 3px var(--border)}
+  :root[data-strong="1"] .today-btn{gap:10px;padding:15px 16px}
+  :root[data-strong="1"] .today-label{font-size:20px;font-weight:900}
+  :root[data-strong="1"] .today-amount{font-size:38px}
+  :root[data-strong="1"] .today-meta{font-size:17px;font-weight:800}
+  :root[data-strong="1"] .today-meta .num{font-size:23px}
+  :root[data-strong="1"] .today-arrow{font-size:20px;font-weight:900}
+  :root[data-strong="1"] .records{border-top:3px solid var(--border)}
+  :root[data-strong="1"] .records-empty{border-top:3px solid var(--border);padding:16px;font-size:19px;font-weight:800}
+  :root[data-strong="1"] .sale{padding:6px 0}
+  :root[data-strong="1"] .sale + .sale{border-top:2px solid var(--border)}
+  :root[data-strong="1"] .sale-head{gap:10px;padding:13px 0}
+  :root[data-strong="1"] .sale-time{font-size:19px;font-weight:800}
+  :root[data-strong="1"] .sale-summary{font-size:22px;font-weight:800}
+  :root[data-strong="1"] .sale-total{font-size:25px;font-weight:900}
+  :root[data-strong="1"] .sale-arrow{font-size:20px;font-weight:900}
+  :root[data-strong="1"] .sale-detail{font-size:21px}
+  :root[data-strong="1"] .sale-items{border-radius:14px;box-shadow:inset 0 0 0 2px var(--border);padding:13px 14px;gap:7px}
+  :root[data-strong="1"] .sale-items .nm{font-weight:800}
+  :root[data-strong="1"] .sale-items .pr{font-weight:900}
+  :root[data-strong="1"] .sale-sums{margin-top:11px;gap:5px}
+  :root[data-strong="1"] .sale-sums .bold{font-weight:900}
+  :root[data-strong="1"] .cash-ink{font-weight:900}
+  :root[data-strong="1"] .change-ink{font-weight:900}
+  :root[data-strong="1"] .sale-actions{margin-top:11px;gap:7px}
+  :root[data-strong="1"] .sale-actions .hint{font-size:18px;font-weight:800}
+  :root[data-strong="1"] .pill{padding:11px 22px;font-size:18px;font-weight:900}
+  :root[data-strong="1"] .pill-ring{box-shadow:inset 0 0 0 2px var(--border);padding:11px 18px}
+  :root[data-strong="1"] .pill-void{font-weight:900;box-shadow:inset 0 0 0 2px var(--danger);padding:11px 18px}
+
+  /* 編輯菜單 */
+  :root[data-strong="1"] .card{border-radius:18px;box-shadow:inset 0 0 0 3px var(--border);padding:19px}
+  :root[data-strong="1"] .card h2{font-size:22px;font-weight:900}
+  :root[data-strong="1"] .card .sub{font-size:17px;font-weight:700}
+  :root[data-strong="1"] .field label{font-size:17px;font-weight:800}
+  :root[data-strong="1"] .field input,:root[data-strong="1"] .field select{border-radius:11px;padding:12px 14px;box-shadow:inset 0 0 0 2px var(--border);font-size:18px;font-weight:700}
+  :root[data-strong="1"] .btn-add{border-radius:14px;padding:15px 26px;font-size:19px;font-weight:900;box-shadow:inset 0 0 0 3px var(--brand-ink)}
+  :root[data-strong="1"] .form-error{font-size:18px;font-weight:800}
+  :root[data-strong="1"] .cat-group h3{font-size:18px;font-weight:900}
+  :root[data-strong="1"] .edit-list > li{padding:11px 0}
+  :root[data-strong="1"] .edit-list > li + li{border-top:2px solid var(--border)}
+  :root[data-strong="1"] .edit-row input[type="text"],:root[data-strong="1"] .edit-row select{border-radius:11px;padding:10px 12px;box-shadow:inset 0 0 0 2px var(--border);font-size:18px;font-weight:700}
+  :root[data-strong="1"] .pill-sm{padding:10px 18px;font-size:17px;font-weight:800}
+  :root[data-strong="1"] .pill-save{font-weight:900;box-shadow:inset 0 0 0 3px var(--brand-ink);padding:10px 22px}
+  :root[data-strong="1"] .pill-soldout{box-shadow:inset 0 0 0 2px var(--border)}
+  :root[data-strong="1"] .pill-delete{font-weight:900;box-shadow:inset 0 0 0 2px var(--danger)}
+  :root[data-strong="1"] .deleted-info .nm{font-size:19px;font-weight:900}
+  :root[data-strong="1"] .deleted-info .pr{font-weight:800}
+  :root[data-strong="1"] .deleted-info .cat{font-size:16px;font-weight:700}
+  :root[data-strong="1"] .edit-hint{font-size:16px;font-weight:700}
+  :root[data-strong="1"] .row-error{font-size:16px;font-weight:800}
+  :root[data-strong="1"] .editor-empty{font-size:18px;font-weight:800}
+
+  /* 底部提示 */
+  :root[data-strong="1"] .toast{padding:8px 8px 8px 20px;font-size:17px;font-weight:800;box-shadow:0 12px 30px rgba(0,0,0,.75)}
+  :root[data-strong="1"] .toast .undo{padding:12px 22px;font-size:18px}
+  :root[data-strong="1"] .toast .close{width:44px;height:44px;font-size:22px;font-weight:900}
+  :root[data-strong="1"] .toast.notice{padding:12px 22px}
+
+  /* 結帳 sheet */
+  :root[data-strong="1"] .sheet{border-radius:0 0 30px 30px;padding-bottom:calc(var(--safe-bottom) + 28px)}
+  :root[data-strong="1"] .sheet-head{gap:10px;margin-top:18px}
+  :root[data-strong="1"] .due-label{font-size:29px;font-weight:900}
+  :root[data-strong="1"] .due-amount{font-size:min(72px,18vw);font-weight:900;line-height:1.15;letter-spacing:-0.03em}
+  :root[data-strong="1"] .sheet-change-label{font-size:29px;font-weight:900}
+  :root[data-strong="1"] .sheet-change-amount{font-size:min(72px,18vw);font-weight:900;line-height:1.15;letter-spacing:-0.03em}
+  :root[data-strong="1"] .sheet-close{width:50px;height:50px;font-size:30px;font-weight:900;box-shadow:inset 0 0 0 2px var(--border)}
+  :root[data-strong="1"] .sheet-items{margin-top:12px;gap:10px}
+  :root[data-strong="1"] .sheet-items-btn{font-size:24px;font-weight:800;line-height:1.45}
+  :root[data-strong="1"] .sheet-error{font-size:19px;font-weight:800}
+  :root[data-strong="1"] .received-box{margin-top:24px}
+  :root[data-strong="1"] .received-head label{font-size:29px;font-weight:900}
+  :root[data-strong="1"] .btn-keyboard{padding:6px 8px;font-size:21px;font-weight:900;text-decoration-thickness:3px}
+  :root[data-strong="1"] .received-display,:root[data-strong="1"] .received-input{border-radius:15px;padding:15px 18px;font-size:min(76px,19vw);font-weight:900;line-height:1.15;box-shadow:inset 0 0 0 4px var(--cash)}
+  :root[data-strong="1"] .received-input:focus{box-shadow:inset 0 0 0 4px var(--cash-ink)}
+  :root[data-strong="1"] .bills{gap:10px}
+  :root[data-strong="1"] .bills button{border-radius:19px;padding:25px 0;font-size:30px;font-weight:900;box-shadow:inset 0 0 0 3px var(--on-cash)}
+  :root[data-strong="1"] .bills button.on{box-shadow:inset 0 0 0 4px var(--cash)}
+  :root[data-strong="1"] .quick-row{margin-top:10px;gap:10px}
+  :root[data-strong="1"] .quick-row button{border-radius:19px;padding:17px 0;font-size:21px;font-weight:900;box-shadow:inset 0 0 0 3px var(--cash)}
+  :root[data-strong="1"] .quick-row .exact{box-shadow:inset 0 0 0 4px var(--cash)}
+  :root[data-strong="1"] .quick-row .clear{font-weight:900;box-shadow:inset 0 0 0 3px var(--danger)}
+  :root[data-strong="1"] .btn-confirm{margin-top:24px;border-radius:19px;box-shadow:0 -8px 20px var(--confirm-shadow),inset 0 0 0 3px var(--on-accent)}
+  :root[data-strong="1"] #confirmBtn{height:116px;font-size:58px;font-weight:900}
+  :root[data-strong="1"] #nextOrderBtn{padding:32px 0;font-size:58px;font-weight:900}
+  :root[data-strong="1"] #repeatOrderBtn,:root[data-strong="1"] #repeatSheetBtn{width:50px;height:50px;min-height:50px;border-radius:9px;font-size:16px;box-shadow:inset 0 0 0 3px var(--accent)}
+
+  /* 結帳完成 */
+  :root[data-strong="1"] .done{padding-top:24px}
+  :root[data-strong="1"] .done-change-label{font-size:38px;font-weight:900}
+  :root[data-strong="1"] .done-change{font-size:min(122px,31vw);font-weight:900}
+  :root[data-strong="1"] .done-sums{margin-top:14px;font-size:38px;font-weight:900}
+  :root[data-strong="1"] .done-sums>span{gap:8px}
+  :root[data-strong="1"] .done-sums .num{font-size:min(122px,31vw);font-weight:900}
+  :root[data-strong="1"] .done-items-row{margin-top:12px;grid-template-columns:50px minmax(0,1fr) 50px}
+  :root[data-strong="1"] .done-items{font-size:24px;font-weight:800;line-height:1.45}
+
+  /* 匯入還原確認 */
+  :root[data-strong="1"] .modal{border-radius:19px;box-shadow:inset 0 0 0 4px var(--accent);padding:24px 20px}
+  :root[data-strong="1"] .modal h3{font-size:23px;font-weight:900}
+  :root[data-strong="1"] .modal p{font-size:19px;font-weight:700}
+  :root[data-strong="1"] .modal .btns button{border-radius:14px;padding:17px;font-size:20px;font-weight:900}
+  :root[data-strong="1"] .modal .cancel{box-shadow:inset 0 0 0 2px var(--border)}
+
+  /* 全支付掃碼：結帳 sheet 裡的掃碼付款選項，示意畫面、不真扣款 */
+  .pxpay-btn{margin-top:12px;width:100%;border-radius:16px;padding:16px 0;font-size:22px;font-weight:800;color:var(--ink);background:var(--surface);box-shadow:inset 0 0 0 2px var(--accent)}
+  .pxpay-btn:active{opacity:.7}
+  .pxpay{text-align:center}
+  .pxpay-title{margin-top:16px;font-size:30px;font-weight:800;color:var(--ink)}
+  .pxpay-amount{font-size:72px;font-weight:800;line-height:1.15;color:var(--ink)}
+  .pxpay-items{font-size:20px;font-weight:700;line-height:1.4;color:var(--ink);overflow-wrap:break-word}
+  .pxpay-qr{margin:16px auto 0;width:min(260px,72vw);aspect-ratio:1;background:#ffffff;border-radius:16px;padding:14px}
+  .pxpay-qr svg{display:block;width:100%;height:100%}
+  .pxpay-note{margin-top:12px;font-size:15px;font-weight:600;color:var(--dim)}
+  #pxpayDoneBtn{height:84px;font-size:34px}
+  .pxpay-back{margin-top:10px;width:100%;border-radius:16px;padding:14px 0;font-size:20px;font-weight:700;color:var(--ink);box-shadow:inset 0 0 0 1px var(--border)}
+  .pxpay-back:active{opacity:.7}
+  :root[data-strong="1"] .pxpay-btn{margin-top:14px;border-radius:19px;padding:20px 0;font-size:26px;font-weight:900;box-shadow:inset 0 0 0 3px var(--accent)}
+  :root[data-strong="1"] .pxpay-title{font-size:36px;font-weight:900}
+  :root[data-strong="1"] .pxpay-amount{font-size:min(84px,21vw);font-weight:900}
+  :root[data-strong="1"] .pxpay-items{font-size:24px;font-weight:800}
+  :root[data-strong="1"] .pxpay-qr{width:min(290px,78vw);border-radius:19px;box-shadow:inset 0 0 0 3px var(--border)}
+  :root[data-strong="1"] .pxpay-note{font-size:17px;font-weight:800}
+  :root[data-strong="1"] #pxpayDoneBtn{height:98px;font-size:40px;font-weight:900}
+  :root[data-strong="1"] .pxpay-back{border-radius:19px;padding:18px 0;font-size:23px;font-weight:900;box-shadow:inset 0 0 0 2px var(--border)}
+
+  /* 更強選單（開關開了才套用，關了完全回原樣）：
+     菜單磚更大、品名價錢更大更粗、邊框更粗、對比更強。
+     跟強介面同時開也放得下：品名可換行、字級跟螢幕寬走，不裁切。
+     只改樣式，功能、語音、結帳流程、紀錄都不動 */
+  :root[data-menu-strong="1"] .grid{gap:12px}
+  :root[data-menu-strong="1"] .tile{height:140px;border-radius:20px;background:var(--surface-alt);box-shadow:inset 0 0 0 4px var(--ink)}
+  :root[data-menu-strong="1"] .tile.selected{background:var(--accent);box-shadow:inset 0 0 0 4px var(--on-accent)}
+  :root[data-menu-strong="1"] .tile.soldout{background:var(--bg);box-shadow:inset 0 0 0 4px var(--border)}
+  :root[data-menu-strong="1"] .tile-main{gap:3px;padding:0 6px}
+  :root[data-menu-strong="1"] .tile-name{font-size:min(25px,6.8vw);font-weight:900;line-height:1.1;white-space:normal;text-align:center}
+  :root[data-menu-strong="1"] .tile-price{font-size:min(29px,7.8vw);font-weight:900}
+  :root[data-menu-strong="1"] .tile.soldout .tile-price{font-size:20px;font-weight:800}
+  :root[data-menu-strong="1"] .stepper{height:54px;gap:6px;padding:0 8px 8px}
+  :root[data-menu-strong="1"] .stepper button{min-height:46px;border-radius:16px;font-size:28px;font-weight:900}
+  :root[data-menu-strong="1"] .step-qty{min-width:36px;font-size:26px}
+  :root[data-menu-strong="1"] .menu-empty{border-radius:20px;box-shadow:inset 0 0 0 4px var(--ink);padding:48px 16px;font-size:20px;font-weight:800}
+
+  /* 夜視風格五色（紅、黃、青、藍、紫）：照圖片那種夜視儀表板——
+     純黑底、該色字、該色細框，數字超大超粗；
+     小字跟按鈕用亮一點的同色，黑底上對比夠強、看得清楚。
+     五色共用同一套樣式，只換顏色變數。
+     放在後面，強介面、更強選單開著也維持細框與大數字；
+     只改樣式，版面、功能、語音、結帳流程、紀錄都不動 */
+  :root[data-theme="night-red"]{
+    color-scheme:dark;
+    --bg:#000000; --surface:#000000; --surface-alt:#140000;
+    --text:#ff3838; --dim:#e83a3a; --border:#990000;
+    --accent:#f00000; --on-accent:#000000; --brand-ink:#f00000;
+    --ink:#ff2626; --danger:#ff4d4d; --change:#ff2b2b;
+    --cash:#e60000; --on-cash:#000000; --cash-ink:#ff4747;
+    --on-danger:#000000; --on-cash-ink:#000000;
+    --step-minus-bg:#000000; --step-minus-ink:#ff3838;
+    --bill-on-bg:#ff4747; --bill-on-ink:#000000;
+    --received-bg:#000000; --sheet-bg:#000000;
+    --toast-bg:#000000; --toast-ink:#ff3838;
+    --confirm-shadow:rgba(0,0,0,.95);
+    --total-ink:#e00000; --soldout-ink:#cc2626;
+  }
+  :root[data-theme="night-yellow"]{
+    color-scheme:dark;
+    --bg:#000000; --surface:#000000; --surface-alt:#141000;
+    --text:#ffd60a; --dim:#e6c200; --border:#997a00;
+    --accent:#f5c400; --on-accent:#000000; --brand-ink:#f5c400;
+    --ink:#ffcf00; --danger:#ffb340; --change:#ffcf00;
+    --cash:#e6b800; --on-cash:#000000; --cash-ink:#ffe14d;
+    --on-danger:#000000; --on-cash-ink:#000000;
+    --step-minus-bg:#000000; --step-minus-ink:#ffd60a;
+    --bill-on-bg:#ffe14d; --bill-on-ink:#000000;
+    --received-bg:#000000; --sheet-bg:#000000;
+    --toast-bg:#000000; --toast-ink:#ffd60a;
+    --confirm-shadow:rgba(0,0,0,.95);
+    --total-ink:#e6b800; --soldout-ink:#ccaa00;
+  }
+  :root[data-theme="night-cyan"]{
+    color-scheme:dark;
+    --bg:#000000; --surface:#000000; --surface-alt:#00141a;
+    --text:#00e5ff; --dim:#00c2d6; --border:#006d7a;
+    --accent:#00d5e8; --on-accent:#000000; --brand-ink:#00d5e8;
+    --ink:#26e6ff; --danger:#66f0ff; --change:#00e5ff;
+    --cash:#00c2d6; --on-cash:#000000; --cash-ink:#4deaff;
+    --on-danger:#000000; --on-cash-ink:#000000;
+    --step-minus-bg:#000000; --step-minus-ink:#00e5ff;
+    --bill-on-bg:#4deaff; --bill-on-ink:#000000;
+    --received-bg:#000000; --sheet-bg:#000000;
+    --toast-bg:#000000; --toast-ink:#00e5ff;
+    --confirm-shadow:rgba(0,0,0,.95);
+    --total-ink:#00c8e0; --soldout-ink:#00a3b8;
+  }
+  :root[data-theme="night-blue"]{
+    color-scheme:dark;
+    --bg:#000000; --surface:#000000; --surface-alt:#000a14;
+    --text:#3399ff; --dim:#2b8ae6; --border:#004d99;
+    --accent:#1a8cff; --on-accent:#000000; --brand-ink:#1a8cff;
+    --ink:#4da6ff; --danger:#66b3ff; --change:#3399ff;
+    --cash:#0077e6; --on-cash:#000000; --cash-ink:#66b3ff;
+    --on-danger:#000000; --on-cash-ink:#000000;
+    --step-minus-bg:#000000; --step-minus-ink:#3399ff;
+    --bill-on-bg:#66b3ff; --bill-on-ink:#000000;
+    --received-bg:#000000; --sheet-bg:#000000;
+    --toast-bg:#000000; --toast-ink:#3399ff;
+    --confirm-shadow:rgba(0,0,0,.95);
+    --total-ink:#1a8cff; --soldout-ink:#2673cc;
+  }
+  :root[data-theme="night-purple"]{
+    color-scheme:dark;
+    --bg:#000000; --surface:#000000; --surface-alt:#0d0014;
+    --text:#b366ff; --dim:#a64dff; --border:#5c0099;
+    --accent:#a64dff; --on-accent:#000000; --brand-ink:#a64dff;
+    --ink:#bf80ff; --danger:#d580ff; --change:#b366ff;
+    --cash:#9933ff; --on-cash:#000000; --cash-ink:#c299ff;
+    --on-danger:#000000; --on-cash-ink:#000000;
+    --step-minus-bg:#000000; --step-minus-ink:#b366ff;
+    --bill-on-bg:#c299ff; --bill-on-ink:#000000;
+    --received-bg:#000000; --sheet-bg:#000000;
+    --toast-bg:#000000; --toast-ink:#b366ff;
+    --confirm-shadow:rgba(0,0,0,.95);
+    --total-ink:#a64dff; --soldout-ink:#8c4dcc;
+  }
+  :root[data-theme^="night-"] body{background:#000000}
+  /* 該色細框：磚、卡片、開關、按鈕全部 1.5px 細框，跟圖片一樣 */
+  :root[data-theme^="night-"] .topbar{border-bottom:1.5px solid var(--border)}
+  :root[data-theme^="night-"] .cartline{border-top:1.5px solid var(--border)}
+  :root[data-theme^="night-"] .tile,
+  :root[data-theme^="night-"] .today,
+  :root[data-theme^="night-"] .card,
+  :root[data-theme^="night-"] .menu-empty,
+  :root[data-theme^="night-"] .backup-row button,
+  :root[data-theme^="night-"] .sound-row button,
+  :root[data-theme^="night-"] .theme-row button,
+  :root[data-theme^="night-"] .strong-row button,
+  :root[data-theme^="night-"] .music-row button,
+  :root[data-theme^="night-"] .spotify-row button,
+  :root[data-theme^="night-"] .menu-row button,
+  :root[data-theme^="night-"] .pxpay-row button,
+  :root[data-theme^="night-"] .spotify-box{box-shadow:inset 0 0 0 1.5px var(--border)}
+  :root[data-theme^="night-"] .tile.selected{box-shadow:inset 0 0 0 2px var(--bill-on-bg)}
+  :root[data-theme^="night-"] .tile.soldout{color:var(--soldout-ink);box-shadow:inset 0 0 0 1.5px var(--border)}
+  :root[data-theme^="night-"] .sound-row button.on,
+  :root[data-theme^="night-"] .theme-row button.on,
+  :root[data-theme^="night-"] .strong-row button.on,
+  :root[data-theme^="night-"] .music-row button.on,
+  :root[data-theme^="night-"] .spotify-row button.on,
+  :root[data-theme^="night-"] .menu-row button.on,
+  :root[data-theme^="night-"] .pxpay-row button.on,
+  :root[data-theme^="night-"] .records,
+  :root[data-theme^="night-"] .records-empty{border-top:1.5px solid var(--border)}
+  :root[data-theme^="night-"] .sale + .sale{border-top:1.5px solid var(--border)}
+  :root[data-theme^="night-"] .sale-items{box-shadow:inset 0 0 0 1.5px var(--border)}
+  :root[data-theme^="night-"] .pill-ring,
+  :root[data-theme^="night-"] .pill-void,
+  :root[data-theme^="night-"] .pill-soldout,
+  :root[data-theme^="night-"] .pill-delete{box-shadow:inset 0 0 0 1.5px var(--border)}
+  :root[data-theme^="night-"] .field input,
+  :root[data-theme^="night-"] .field select,
+  :root[data-theme^="night-"] .edit-row input[type="text"],
+  :root[data-theme^="night-"] .edit-row select{box-shadow:inset 0 0 0 1.5px var(--border)}
+  :root[data-theme^="night-"] .edit-list > li + li{border-top:1.5px solid var(--border)}
+  :root[data-theme^="night-"] .toast{box-shadow:inset 0 0 0 1.5px var(--border),0 10px 25px rgba(0,0,0,.6)}
+
+  /* 主按鈕跟圖片一樣：黑底、該色字、該色細框；選中的磚才整塊變該色 */
+  :root[data-theme^="night-"] .btn-checkout,
+  :root[data-theme^="night-"] .btn-confirm,
+  :root[data-theme^="night-"] .btn-add,
+  :root[data-theme^="night-"] .pill-save,
+  :root[data-theme^="night-"] .pxpay-btn,
+  :root[data-theme^="night-"] .modal .confirm{background:#000000;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--border)}
+  :root[data-theme^="night-"] .btn-confirm{box-shadow:inset 0 0 0 1.5px var(--border),0 -6px 16px var(--confirm-shadow)}
+  :root[data-theme^="night-"] #confirmBtn,
+  :root[data-theme^="night-"] #nextOrderBtn{color:var(--ink)}
+  :root[data-theme^="night-"] .step-plus{background:var(--accent);color:var(--on-accent)}
+  :root[data-theme^="night-"] .step-minus{box-shadow:inset 0 0 0 1.5px var(--border)}
+  :root[data-theme^="night-"] .tile.selected .step-plus{background:#000000;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--on-accent)}
+  :root[data-theme^="night-"] .tile.selected .step-minus{background:#000000;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--on-accent)}
+  :root[data-theme^="night-"] .sheet{box-shadow:inset 0 0 0 1.5px var(--border),0 20px 40px rgba(0,0,0,.6)}
+  :root[data-theme^="night-"] .sheet-close{box-shadow:inset 0 0 0 1.5px var(--border)}
+  :root[data-theme^="night-"] #repeatOrderBtn,
+  :root[data-theme^="night-"] #repeatSheetBtn{box-shadow:inset 0 0 0 1.5px var(--border)}
+  :root[data-theme^="night-"] .received-display,
+  :root[data-theme^="night-"] .received-input{box-shadow:inset 0 0 0 1.5px var(--border)}
+  :root[data-theme^="night-"] .received-input:focus{box-shadow:inset 0 0 0 1.5px var(--cash-ink)}
+  :root[data-theme^="night-"] .bills button{background:#000000;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--border)}
+  :root[data-theme^="night-"] .bills button.on{background:var(--bill-on-bg);color:var(--bill-on-ink);box-shadow:inset 0 0 0 1.5px var(--bill-on-ink)}
+  :root[data-theme^="night-"] .quick-row button{box-shadow:inset 0 0 0 1.5px var(--border)}
+  :root[data-theme^="night-"] .quick-row .exact{box-shadow:inset 0 0 0 2px var(--accent)}
+  :root[data-theme^="night-"] .quick-row .clear{box-shadow:inset 0 0 0 1.5px var(--border)}
+  :root[data-theme^="night-"] .pxpay-qr{box-shadow:inset 0 0 0 1.5px var(--border)}
+  :root[data-theme^="night-"] .pxpay-back{box-shadow:inset 0 0 0 1.5px var(--border)}
+  :root[data-theme^="night-"] .modal{box-shadow:inset 0 0 0 1.5px var(--border)}
+  :root[data-theme^="night-"] .modal .cancel{box-shadow:inset 0 0 0 1.5px var(--border)}
+
+  /* 數字超大超粗：跟圖片的大數字一樣，合計該色最深、最大最粗，
+     位數多時 fitTotalAmount 會自動縮到放得下 */
+  :root[data-theme^="night-"] .total-amount{font-size:124px;font-weight:900;letter-spacing:-0.03em;color:var(--total-ink);-webkit-text-stroke:2px currentColor}
+  :root[data-theme^="night-"][data-menu-strong="0"] .tile-price{font-size:26px;font-weight:900;-webkit-text-stroke:.5px currentColor}
+  :root[data-theme^="night-"][data-menu-strong="1"] .tile-price{font-size:32px;font-weight:900;-webkit-text-stroke:.5px currentColor}
+  :root[data-theme^="night-"] .step-qty{font-size:24px;font-weight:900}
+  :root[data-theme^="night-"] .today-amount{font-size:44px;font-weight:900;-webkit-text-stroke:1px currentColor}
+  :root[data-theme^="night-"] .sale-total{font-size:26px;font-weight:900}
+  :root[data-theme^="night-"] .due-amount,
+  :root[data-theme^="night-"] .sheet-change-amount{font-size:min(78px,19.5vw);font-weight:900;line-height:1.12;letter-spacing:-0.03em;-webkit-text-stroke:1.5px currentColor}
+  :root[data-theme^="night-"] .received-display,
+  :root[data-theme^="night-"] .received-input{font-size:min(84px,21vw);font-weight:900;line-height:1.12;-webkit-text-stroke:1.5px currentColor}
+  :root[data-theme^="night-"] .bills button{font-size:30px;font-weight:900;-webkit-text-stroke:.5px currentColor}
+  :root[data-theme^="night-"] .pxpay-amount{font-size:min(88px,22vw);font-weight:900;-webkit-text-stroke:1.5px currentColor}
+  :root[data-theme^="night-"] .done-change{font-size:min(132px,33vw);font-weight:900;-webkit-text-stroke:2px currentColor}
+  :root[data-theme^="night-"] .done-sums .num{font-size:min(132px,33vw);font-weight:900;-webkit-text-stroke:2px currentColor}
+
+  /* 今日那排一定放得下：金額、筆數、杯數太大一行擠不下時，
+     筆數杯數整段換到下一行，不縮小數字、不裁切、不超出右邊；
+     夜視風格也一樣，箭頭永遠留在框內右邊 */
+  .today,.today-head{max-width:100%}
+  .today-btn{flex-wrap:wrap;column-gap:8px;row-gap:4px;max-width:100%}
+  .today-label,.today-amount,.today-meta,.today-arrow{flex:0 0 auto;max-width:100%}
+  .today-arrow{margin-left:auto}
+  @media(max-width:600px){
+    .today-btn,
+    :root[data-strong="1"] .today-btn{padding-left:12px;padding-right:12px;column-gap:8px;row-gap:4px}
+    .today-amount,.today-meta{white-space:normal;overflow-wrap:anywhere}
+    .today-label{font-size:min(16px,4.6vw)}
+    :root[data-strong="1"] .today-label{font-size:min(20px,5vw)}
+    .today-amount{font-size:min(30px,11vw)}
+    :root[data-strong="1"] .today-amount{font-size:min(38px,11.5vw)}
+    :root[data-theme^="night-"] .today-amount{font-size:min(44px,12.5vw)}
+    .today-meta{font-size:min(14px,4.4vw)}
+    :root[data-strong="1"] .today-meta{font-size:min(17px,4.8vw)}
+    .today-meta .num{font-size:min(18px,5.6vw)}
+    :root[data-strong="1"] .today-meta .num{font-size:min(23px,6.4vw)}
+    .today-arrow{font-size:min(16px,4.6vw)}
+    :root[data-strong="1"] .today-arrow{font-size:min(20px,5vw)}
+  }
+
+  /* 君君設計・八冰綠：從頭到尾一套完整設計的新風格。
+     凌晨濱海公路的深海墨綠底，八冰綠是主色，夜市招牌的橘是找零色，
+     紙白字、粗邊框、大圓角、按鈕有實體招牌的硬陰影，點下去會沉一下。
+     顏色分工整台一致：點是紙白、收是八冰綠、找是招牌橘、清跟作廢是珊瑚紅。
+     主畫面、菜單、結帳 sheet、結帳完成、銷售紀錄、編輯菜單、全支付掃碼
+     全部同一套字、數字、按鈕、邊框、留白；放在最後，
+     強介面、更強選單開著也維持這套設計，數字都跟螢幕寬走、放得下不裁切。
+     只改樣式，功能、語音、結帳流程、紀錄都不動 */
+  :root[data-theme="jun-coast"]{
+    color-scheme:dark;
+    --bg:#04201c; --surface:#0a332c; --surface-alt:#0e4238;
+    --text:#f4fff8; --dim:#a8dec8; --border:#2bd99a;
+    --accent:#35f2a6; --on-accent:#03231b; --brand-ink:#0b6b4f;
+    --ink:#f4fff8; --danger:#ff6b6b; --change:#ffa726;
+    --cash:#35f2a6; --on-cash:#03231b; --cash-ink:#35f2a6;
+    --on-danger:#2b0606; --on-cash-ink:#03231b;
+    --step-minus-bg:#04201c; --step-minus-ink:#35f2a6;
+    --bill-on-bg:#ffa726; --bill-on-ink:#2b1700;
+    --received-bg:#021812; --sheet-bg:#06302a;
+    --toast-bg:#35f2a6; --toast-ink:#03231b;
+    --confirm-shadow:rgba(4,32,28,.95);
+    --total-ink:#f4fff8; --soldout-ink:#7fb8a4;
+    --jun-line:#1f8a68; --jun-shadow:rgba(0,0,0,.5);
+  }
+  :root[data-theme="jun-coast"] body{
+    font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-weight:700;
+    background-image:
+      radial-gradient(ellipse 90% 340px at 50% -120px, rgba(53,242,166,.22), transparent 65%),
+      radial-gradient(ellipse 60% 260px at 108% 30%, rgba(255,167,38,.10), transparent 65%),
+      radial-gradient(ellipse 70% 300px at -10% 85%, rgba(53,242,166,.10), transparent 65%);
+    background-attachment:fixed;
+  }
+  :root[data-theme="jun-coast"] .mono,
+  :root[data-theme="jun-coast"] .tile-price,
+  :root[data-theme="jun-coast"] .step-qty,
+  :root[data-theme="jun-coast"] .today-amount,
+  :root[data-theme="jun-coast"] .today-meta .num,
+  :root[data-theme="jun-coast"] .sale-total,
+  :root[data-theme="jun-coast"] .due-amount,
+  :root[data-theme="jun-coast"] .sheet-change-amount,
+  :root[data-theme="jun-coast"] .received-display,
+  :root[data-theme="jun-coast"] .received-input,
+  :root[data-theme="jun-coast"] .bills button,
+  :root[data-theme="jun-coast"] .pxpay-amount,
+  :root[data-theme="jun-coast"] .done-change,
+  :root[data-theme="jun-coast"] .done-sums .num{
+    font-family:ui-rounded,"SF Pro Rounded","PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;
+    font-variant-numeric:tabular-nums;
+    letter-spacing:-0.02em;
+  }
+  :root[data-theme="jun-coast"] button{transition:transform .08s ease,opacity .08s ease}
+  :root[data-theme="jun-coast"] button:focus-visible{outline:3px solid var(--change);outline-offset:2px}
+  @media(prefers-reduced-motion:reduce){
+    :root[data-theme="jun-coast"] button{transition:none}
+  }
+  :root[data-theme="jun-coast"] .wrap{padding-left:14px;padding-right:14px}
+  @media(min-width:640px){ :root[data-theme="jun-coast"] .wrap{padding-left:18px;padding-right:18px} }
+  :root[data-theme="jun-coast"] main.wrap{gap:14px;padding-top:16px;padding-bottom:28px}
+
+  /* 主畫面：合計紙白大數字，好鈕是八冰綠圓招牌 */
+  :root[data-theme="jun-coast"] .topbar{
+    background-image:linear-gradient(180deg,#07332b,#04201c);
+    border-bottom:3px solid var(--accent);
+    box-shadow:0 3px 0 rgba(255,167,38,.85);
+  }
+  :root[data-theme="jun-coast"] .toprow{gap:8px;padding-top:12px;padding-bottom:12px}
+  :root[data-theme="jun-coast"] .total-amount{font-size:116px;font-weight:900;line-height:1;color:var(--total-ink)}
+  :root[data-theme="jun-coast"] .btn-edit{
+    padding:10px 14px;font-size:18px;font-weight:900;color:var(--accent);
+    border:2px solid var(--jun-line);border-radius:999px;background:var(--surface);
+  }
+  :root[data-theme="jun-coast"] .btn-edit.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent);padding:10px 14px}
+  :root[data-theme="jun-coast"] .btn-checkout{
+    width:min(118px,30vw);height:min(118px,30vw);border-radius:999px;
+    font-size:min(76px,20vw);font-weight:900;
+    box-shadow:inset 0 0 0 3px var(--on-accent),0 6px 0 var(--jun-shadow);
+  }
+  :root[data-theme="jun-coast"] .btn-checkout:active{transform:translateY(4px);box-shadow:inset 0 0 0 3px var(--on-accent),0 2px 0 var(--jun-shadow)}
+  :root[data-theme="jun-coast"] .btn-checkout:disabled{opacity:.35}
+  :root[data-theme="jun-coast"] .cartline{border-top:2px dashed var(--jun-line);padding:9px 2px;font-size:17px}
+  :root[data-theme="jun-coast"] .cartline p{font-weight:800;color:var(--ink)}
+  :root[data-theme="jun-coast"] .btn-clear{padding:8px 12px;font-size:18px;font-weight:900;color:var(--danger);border:2px solid var(--danger);border-radius:999px}
+
+  /* 菜單：深海磚、冰綠粗框、硬陰影；選中整磚變八冰綠 */
+  :root[data-theme="jun-coast"] .grid{gap:10px}
+  :root[data-theme="jun-coast"] .tile{
+    height:128px;border-radius:22px;background:var(--surface);color:var(--ink);
+    border:3px solid var(--border);box-shadow:0 5px 0 var(--jun-shadow);
+  }
+  :root[data-theme="jun-coast"] .tile.selected{
+    background:var(--accent);color:var(--on-accent);
+    border-color:var(--on-accent);box-shadow:0 5px 0 var(--change);
+  }
+  :root[data-theme="jun-coast"] .tile.soldout{background:var(--bg);color:var(--soldout-ink);border:3px dashed var(--jun-line);box-shadow:none}
+  :root[data-theme="jun-coast"] .tile-main{gap:3px;padding:2px 6px}
+  :root[data-theme="jun-coast"] .tile-name{font-size:min(22px,6vw);font-weight:900;line-height:1.15;white-space:normal;text-align:center;overflow-wrap:break-word}
+  :root[data-theme="jun-coast"] .tile-price{font-size:min(27px,7.4vw);font-weight:900;line-height:1.1;color:var(--accent)}
+  :root[data-theme="jun-coast"] .tile.selected .tile-price{color:var(--on-accent)}
+  :root[data-theme="jun-coast"] .tile.soldout .tile-price{font-size:18px;font-weight:800;color:var(--soldout-ink)}
+  :root[data-theme="jun-coast"] .stepper{height:46px;gap:4px;padding:0 6px 8px}
+  :root[data-theme="jun-coast"] .stepper button{min-height:38px;border-radius:999px;font-size:22px;font-weight:900}
+  :root[data-theme="jun-coast"] .step-minus{background:var(--step-minus-bg);color:var(--step-minus-ink);box-shadow:inset 0 0 0 2px var(--jun-line)}
+  :root[data-theme="jun-coast"] .step-plus{background:var(--brand-ink);color:#ffffff}
+  :root[data-theme="jun-coast"] .tile.selected .step-minus{background:#f4fff8;color:var(--on-accent);box-shadow:none}
+  :root[data-theme="jun-coast"] .tile.selected .step-plus{background:var(--on-accent);color:var(--accent)}
+  :root[data-theme="jun-coast"] .step-qty{min-width:26px;font-size:22px;font-weight:900}
+  :root[data-theme="jun-coast"] .menu-empty{background:var(--surface);border:3px dashed var(--jun-line);border-radius:22px;padding:44px 16px;font-size:19px;font-weight:800;color:var(--dim)}
+  /* 更強選單同時開：磚再更高、字再更大，還是同一套設計 */
+  :root[data-theme="jun-coast"][data-menu-strong="1"] .grid{gap:12px}
+  :root[data-theme="jun-coast"][data-menu-strong="1"] .tile{height:156px;border-radius:24px;border-width:4px}
+  :root[data-theme="jun-coast"][data-menu-strong="1"] .tile-name{font-size:min(26px,7vw)}
+  :root[data-theme="jun-coast"][data-menu-strong="1"] .tile-price{font-size:min(32px,8.6vw)}
+  :root[data-theme="jun-coast"][data-menu-strong="1"] .stepper{height:56px;padding:0 9px 9px}
+  :root[data-theme="jun-coast"][data-menu-strong="1"] .stepper button{min-height:47px;font-size:28px}
+  :root[data-theme="jun-coast"][data-menu-strong="1"] .step-qty{min-width:30px;font-size:25px}
+
+  /* 今日營業額與銷售紀錄：招牌卡，紀錄用虛線像收據撕線 */
+  :root[data-theme="jun-coast"] .today{background:var(--surface);border:3px solid var(--jun-line);border-radius:22px;box-shadow:0 5px 0 var(--jun-shadow)}
+  :root[data-theme="jun-coast"] .today-btn{gap:10px;padding:16px}
+  :root[data-theme="jun-coast"] .today-label{font-size:19px;font-weight:900;color:var(--ink)}
+  :root[data-theme="jun-coast"] .today-amount{font-size:min(40px,11vw);font-weight:900;color:var(--ink)}
+  :root[data-theme="jun-coast"] .today-meta{font-size:16px;font-weight:800;color:var(--accent)}
+  :root[data-theme="jun-coast"] .today-meta .num{font-size:min(22px,6.2vw);font-weight:900}
+  :root[data-theme="jun-coast"] .today-arrow{font-size:20px;font-weight:900;color:var(--change)}
+  :root[data-theme="jun-coast"] .records{border-top:2px dashed var(--jun-line);padding:0 16px}
+  :root[data-theme="jun-coast"] .records-empty{border-top:2px dashed var(--jun-line);padding:16px;font-size:18px;font-weight:800;color:var(--dim)}
+  :root[data-theme="jun-coast"] .sale{padding:6px 0;color:var(--ink)}
+  :root[data-theme="jun-coast"] .sale + .sale{border-top:2px dashed var(--jun-line)}
+  :root[data-theme="jun-coast"] .sale-head{gap:10px;padding:13px 0}
+  :root[data-theme="jun-coast"] .sale-time{font-size:17px;font-weight:800;color:var(--dim)}
+  :root[data-theme="jun-coast"] .sale-summary{font-size:20px;font-weight:800}
+  :root[data-theme="jun-coast"] .sale-total{font-size:24px;font-weight:900;color:var(--ink)}
+  :root[data-theme="jun-coast"] .sale-arrow{font-size:19px;font-weight:900;color:var(--change)}
+  :root[data-theme="jun-coast"] .sale-detail{font-size:19px}
+  :root[data-theme="jun-coast"] .sale-items{background:var(--received-bg);border:2px dashed var(--jun-line);border-radius:16px;padding:13px 14px;gap:7px}
+  :root[data-theme="jun-coast"] .sale-items .nm{font-weight:800}
+  :root[data-theme="jun-coast"] .sale-items .pr{font-weight:900;color:var(--accent)}
+  :root[data-theme="jun-coast"] .sale-sums{margin-top:11px;gap:5px}
+  :root[data-theme="jun-coast"] .sale-sums .bold{font-weight:900}
+  :root[data-theme="jun-coast"] .cash-ink{color:var(--cash-ink);font-weight:900}
+  :root[data-theme="jun-coast"] .change-ink{color:var(--change);font-weight:900}
+  :root[data-theme="jun-coast"] .sale-actions{margin-top:11px;gap:7px}
+  :root[data-theme="jun-coast"] .sale-actions .hint{font-size:17px;font-weight:800;color:var(--dim)}
+  :root[data-theme="jun-coast"] .pill{border-radius:999px;padding:11px 22px;font-size:18px;font-weight:900}
+  :root[data-theme="jun-coast"] .pill-yellow{background:var(--accent);color:var(--on-accent)}
+  :root[data-theme="jun-coast"] .pill-green{background:var(--cash-ink);color:var(--on-cash-ink)}
+  :root[data-theme="jun-coast"] .pill-red{background:var(--danger);color:var(--on-danger)}
+  :root[data-theme="jun-coast"] .pill-ring{box-shadow:inset 0 0 0 2px var(--jun-line);padding:11px 18px;color:var(--ink)}
+  :root[data-theme="jun-coast"] .pill-void{color:var(--danger);font-weight:900;box-shadow:inset 0 0 0 2px var(--danger);padding:11px 18px}
+
+  /* 設定排：備份、聲音、配色、開關全部同一種藥丸鈕 */
+  :root[data-theme="jun-coast"] .backup-row{gap:10px}
+  :root[data-theme="jun-coast"] .backup-row button,
+  :root[data-theme="jun-coast"] .sound-row button,
+  :root[data-theme="jun-coast"] .theme-row button,
+  :root[data-theme="jun-coast"] .strong-row button,
+  :root[data-theme="jun-coast"] .music-row button,
+  :root[data-theme="jun-coast"] .spotify-row button,
+  :root[data-theme="jun-coast"] .menu-row button,
+  :root[data-theme="jun-coast"] .pxpay-row button{
+    background:var(--surface);color:var(--ink);border-radius:999px;
+    box-shadow:inset 0 0 0 2px var(--jun-line),0 3px 0 var(--jun-shadow);
+    padding:13px 16px;font-size:17px;font-weight:900;
+  }
+  :root[data-theme="jun-coast"] .sound-row button.on,
+  :root[data-theme="jun-coast"] .theme-row button.on,
+  :root[data-theme="jun-coast"] .strong-row button.on,
+  :root[data-theme="jun-coast"] .music-row button.on,
+  :root[data-theme="jun-coast"] .spotify-row button.on,
+  :root[data-theme="jun-coast"] .menu-row button.on,
+  :root[data-theme="jun-coast"] .pxpay-row button.on{
+    background:var(--accent);color:var(--on-accent);
+    box-shadow:inset 0 0 0 2px var(--on-accent),0 3px 0 var(--change);
+  }
+  :root[data-theme="jun-coast"] .sound-label,
+  :root[data-theme="jun-coast"] .theme-label,
+  :root[data-theme="jun-coast"] .strong-label,
+  :root[data-theme="jun-coast"] .music-label,
+  :root[data-theme="jun-coast"] .spotify-label,
+  :root[data-theme="jun-coast"] .menu-label,
+  :root[data-theme="jun-coast"] .pxpay-label{font-size:18px;font-weight:900;color:var(--ink)}
+  :root[data-theme="jun-coast"] .backup-note{font-size:15px;font-weight:700;color:var(--dim)}
+  :root[data-theme="jun-coast"] .storage-warn{font-size:17px;font-weight:900;color:var(--danger)}
+  :root[data-theme="jun-coast"] .spotify-box{background:var(--surface);border:3px solid var(--jun-line);border-radius:22px;box-shadow:0 5px 0 var(--jun-shadow);padding:12px}
+  :root[data-theme="jun-coast"] .spotify-box iframe{border-radius:14px}
+  :root[data-theme="jun-coast"] .spotify-box a{font-size:18px;font-weight:900;color:var(--accent)}
+
+  /* 編輯菜單：同一張招牌卡 */
+  :root[data-theme="jun-coast"] .card{background:var(--surface);border:3px solid var(--jun-line);border-radius:22px;box-shadow:0 5px 0 var(--jun-shadow);padding:18px}
+  :root[data-theme="jun-coast"] .card h2{font-size:21px;font-weight:900;color:var(--ink)}
+  :root[data-theme="jun-coast"] .card .sub{font-size:16px;font-weight:700;color:var(--dim)}
+  :root[data-theme="jun-coast"] .field label{font-size:16px;font-weight:800;color:var(--dim)}
+  :root[data-theme="jun-coast"] .field input,
+  :root[data-theme="jun-coast"] .field select,
+  :root[data-theme="jun-coast"] .edit-row input[type="text"],
+  :root[data-theme="jun-coast"] .edit-row select{
+    background:var(--received-bg);color:var(--ink);border:none;border-radius:12px;
+    box-shadow:inset 0 0 0 2px var(--jun-line);padding:11px 14px;font-size:17px;font-weight:800;
+  }
+  :root[data-theme="jun-coast"] .btn-add{background:var(--accent);color:var(--on-accent);border-radius:999px;padding:14px 26px;font-size:18px;font-weight:900;box-shadow:0 4px 0 var(--jun-shadow)}
+  :root[data-theme="jun-coast"] .form-error{font-size:17px;font-weight:800;color:var(--danger)}
+  :root[data-theme="jun-coast"] .cat-group h3{font-size:17px;font-weight:900;color:var(--accent)}
+  :root[data-theme="jun-coast"] .edit-list > li{padding:11px 0}
+  :root[data-theme="jun-coast"] .edit-list > li + li{border-top:2px dashed var(--jun-line)}
+  :root[data-theme="jun-coast"] .pill-sm{border-radius:999px;padding:10px 18px;font-size:16px;font-weight:800}
+  :root[data-theme="jun-coast"] .pill-save{background:var(--accent);color:var(--on-accent);font-weight:900;box-shadow:none;padding:10px 22px}
+  :root[data-theme="jun-coast"] .pill-soldout{color:var(--dim);box-shadow:inset 0 0 0 2px var(--jun-line)}
+  :root[data-theme="jun-coast"] .pill-soldout.on{background:var(--danger);color:var(--on-danger);box-shadow:none}
+  :root[data-theme="jun-coast"] .pill-delete{color:var(--danger);font-weight:900;box-shadow:inset 0 0 0 2px var(--danger)}
+  :root[data-theme="jun-coast"] .pill-del-confirm{background:var(--danger);color:var(--on-danger);font-weight:900}
+  :root[data-theme="jun-coast"] .deleted-info .nm{font-size:18px;font-weight:900;color:var(--dim)}
+  :root[data-theme="jun-coast"] .deleted-info .pr{font-weight:800;color:var(--dim)}
+  :root[data-theme="jun-coast"] .deleted-info .cat{font-size:15px;font-weight:700;color:var(--dim)}
+  :root[data-theme="jun-coast"] .edit-hint{font-size:15px;font-weight:700;color:var(--dim)}
+  :root[data-theme="jun-coast"] .row-error{font-size:15px;font-weight:800;color:var(--danger)}
+  :root[data-theme="jun-coast"] .editor-empty{font-size:17px;font-weight:800;color:var(--dim)}
+
+  /* 底部提示 */
+  :root[data-theme="jun-coast"] .toast{background:var(--toast-bg);color:var(--toast-ink);border-radius:999px;padding:8px 8px 8px 20px;font-size:16px;font-weight:800;box-shadow:0 6px 0 var(--jun-shadow)}
+  :root[data-theme="jun-coast"] .toast .undo{background:var(--on-accent);color:var(--accent);border-radius:999px;padding:12px 22px;font-size:17px;font-weight:900}
+  :root[data-theme="jun-coast"] .toast .close{width:44px;height:44px;font-size:22px;font-weight:900}
+  :root[data-theme="jun-coast"] .toast.notice{padding:12px 22px}
+
+  /* 結帳 sheet：點紙白、收冰綠、找招牌橘，面額鈕是紙白鈔票 */
+  :root[data-theme="jun-coast"] .sheet{
+    background-image:linear-gradient(180deg,#07382f,#06302a 220px);
+    border-radius:0 0 32px 32px;border-bottom:3px solid var(--accent);
+    padding-left:20px;padding-right:20px;padding-bottom:calc(var(--safe-bottom) + 28px);
+    box-shadow:0 20px 40px rgba(0,0,0,.6);
+  }
+  :root[data-theme="jun-coast"] .sheet-head{gap:10px;margin-top:18px}
+  :root[data-theme="jun-coast"] .due-label{font-size:27px;font-weight:900;color:var(--ink)}
+  :root[data-theme="jun-coast"] .due-amount{font-size:min(76px,19vw);font-weight:900;line-height:1.12;color:var(--ink)}
+  :root[data-theme="jun-coast"] .sheet-change-label{font-size:27px;font-weight:900;color:var(--change)}
+  :root[data-theme="jun-coast"] .sheet-change-amount{font-size:min(76px,19vw);font-weight:900;line-height:1.12;color:var(--change)}
+  :root[data-theme="jun-coast"] .sheet-close{width:50px;height:50px;border-radius:999px;font-size:30px;font-weight:900;color:var(--ink);background:var(--surface);box-shadow:inset 0 0 0 2px var(--jun-line)}
+  :root[data-theme="jun-coast"] .sheet-items{margin-top:12px;gap:10px}
+  :root[data-theme="jun-coast"] .sheet-items-btn{font-size:22px;font-weight:800;line-height:1.45;color:var(--ink)}
+  :root[data-theme="jun-coast"] .sheet-error{font-size:18px;font-weight:800;color:var(--danger)}
+  :root[data-theme="jun-coast"] #repeatOrderBtn,
+  :root[data-theme="jun-coast"] #repeatSheetBtn{
+    width:50px;height:50px;min-height:50px;border-radius:14px;font-size:15px;font-weight:900;
+    background:var(--surface);color:var(--accent);box-shadow:inset 0 0 0 2px var(--jun-line);
+  }
+  :root[data-theme="jun-coast"] .received-box{margin-top:22px}
+  :root[data-theme="jun-coast"] .received-head label{font-size:27px;font-weight:900;color:var(--cash-ink)}
+  :root[data-theme="jun-coast"] .btn-keyboard{padding:6px 8px;font-size:20px;font-weight:900;color:var(--accent);text-decoration-thickness:3px}
+  :root[data-theme="jun-coast"] .received-display,
+  :root[data-theme="jun-coast"] .received-input{
+    background:var(--received-bg);border-radius:18px;padding:14px 18px;
+    font-size:min(80px,20vw);font-weight:900;line-height:1.12;color:var(--cash-ink);
+    box-shadow:inset 0 0 0 3px var(--cash);
+  }
+  :root[data-theme="jun-coast"] .received-input:focus{box-shadow:inset 0 0 0 3px var(--change)}
+  :root[data-theme="jun-coast"] .bills{gap:10px}
+  :root[data-theme="jun-coast"] .bills button{
+    border-radius:18px;padding:22px 0;font-size:28px;font-weight:900;
+    background:#f4fff8;color:#06302a;box-shadow:0 4px 0 var(--jun-shadow);
+  }
+  :root[data-theme="jun-coast"] .bills button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--jun-shadow)}
+  :root[data-theme="jun-coast"] .bills button.on{background:var(--bill-on-bg);color:var(--bill-on-ink);box-shadow:inset 0 0 0 3px var(--bill-on-ink),0 4px 0 var(--jun-shadow)}
+  :root[data-theme="jun-coast"] .quick-row{margin-top:10px;gap:10px}
+  :root[data-theme="jun-coast"] .quick-row button{border-radius:18px;padding:15px 0;font-size:19px;font-weight:900;color:var(--accent);background:var(--surface);box-shadow:inset 0 0 0 2px var(--jun-line)}
+  :root[data-theme="jun-coast"] .quick-row .exact{background:var(--accent);color:var(--on-accent);box-shadow:inset 0 0 0 2px var(--on-accent)}
+  :root[data-theme="jun-coast"] .quick-row .clear{color:var(--danger);box-shadow:inset 0 0 0 2px var(--danger)}
+  :root[data-theme="jun-coast"] .btn-confirm{
+    margin-top:22px;background:var(--accent);color:var(--on-accent);border-radius:28px;
+    box-shadow:0 -8px 20px var(--confirm-shadow),inset 0 0 0 3px var(--on-accent),0 6px 0 var(--jun-shadow);
+  }
+  :root[data-theme="jun-coast"] #confirmBtn{height:108px;font-size:54px;font-weight:900;color:var(--on-accent)}
+  :root[data-theme="jun-coast"] #nextOrderBtn{padding:30px 0;font-size:54px;font-weight:900;color:var(--on-accent)}
+
+  /* 全支付掃碼：同一套，掃碼卡紙白、金額冰綠 */
+  :root[data-theme="jun-coast"] .pxpay-btn{margin-top:14px;width:100%;border-radius:18px;padding:18px 0;font-size:24px;font-weight:900;color:var(--ink);background:var(--surface);box-shadow:inset 0 0 0 3px var(--change)}
+  :root[data-theme="jun-coast"] .pxpay-title{margin-top:16px;font-size:32px;font-weight:900;color:var(--ink)}
+  :root[data-theme="jun-coast"] .pxpay-amount{font-size:min(84px,21vw);font-weight:900;line-height:1.12;color:var(--accent)}
+  :root[data-theme="jun-coast"] .pxpay-items{font-size:22px;font-weight:800;line-height:1.45;color:var(--ink)}
+  :root[data-theme="jun-coast"] .pxpay-qr{width:min(280px,76vw);border-radius:22px;border:3px solid var(--accent);box-shadow:0 6px 0 var(--jun-shadow)}
+  :root[data-theme="jun-coast"] .pxpay-note{font-size:16px;font-weight:800;color:var(--dim)}
+  :root[data-theme="jun-coast"] #pxpayDoneBtn{height:92px;font-size:38px;font-weight:900}
+  :root[data-theme="jun-coast"] .pxpay-back{margin-top:12px;width:100%;border-radius:18px;padding:16px 0;font-size:21px;font-weight:900;color:var(--ink);background:var(--surface);box-shadow:inset 0 0 0 2px var(--jun-line)}
+
+  /* 結帳完成：找招牌橘最大，收冰綠、點紙白，品項收進招牌卡 */
+  :root[data-theme="jun-coast"] .done{padding-top:24px}
+  :root[data-theme="jun-coast"] .done-change-label{font-size:36px;font-weight:900;color:var(--change)}
+  :root[data-theme="jun-coast"] .done-change{font-size:min(128px,32vw);font-weight:900;line-height:1.05;color:var(--change)}
+  :root[data-theme="jun-coast"] .done-sums{margin-top:14px;font-size:36px;font-weight:900;color:var(--ink)}
+  :root[data-theme="jun-coast"] .done-sums>span{gap:8px}
+  :root[data-theme="jun-coast"] .done-sums .num{font-size:min(128px,32vw);font-weight:900;line-height:1.05}
+  :root[data-theme="jun-coast"] .done-sums .received{color:var(--cash-ink)}
+  :root[data-theme="jun-coast"] .done-sums .total{color:var(--ink)}
+  :root[data-theme="jun-coast"] .done-items-row{margin-top:16px;grid-template-columns:50px minmax(0,1fr) 50px}
+  :root[data-theme="jun-coast"] .done-items{
+    background:var(--surface);border:2px dashed var(--jun-line);border-radius:20px;
+    padding:12px 16px;font-size:22px;font-weight:800;line-height:1.45;color:var(--ink);
+  }
+
+  /* 匯入還原確認 */
+  :root[data-theme="jun-coast"] .modal{background:var(--sheet-bg);border:3px solid var(--accent);border-radius:24px;box-shadow:0 8px 0 var(--jun-shadow);padding:24px 20px}
+  :root[data-theme="jun-coast"] .modal h3{font-size:22px;font-weight:900;color:var(--ink)}
+  :root[data-theme="jun-coast"] .modal p{font-size:18px;font-weight:700;line-height:1.6;color:var(--ink)}
+  :root[data-theme="jun-coast"] .modal .btns button{border-radius:16px;padding:15px;font-size:19px;font-weight:900}
+  :root[data-theme="jun-coast"] .modal .cancel{background:var(--surface);box-shadow:inset 0 0 0 2px var(--jun-line);color:var(--ink)}
+  :root[data-theme="jun-coast"] .modal .confirm{background:var(--accent);color:var(--on-accent)}
+
+  /* 君君設計・黑膠唱片：暖黑底、奶油字、琥珀主色，好鈕是一張黑膠唱片、
+     菜單磚像唱片封套；從頭到尾完整設計（主畫面、菜單、結帳 sheet、結帳完成、
+     銷售紀錄、編輯菜單、全支付掃碼全覆蓋），顏色分工一致：點是主字色、
+     收是收款色、找是找零色、清跟作廢是危險色。
+     放在最後，強介面、更強選單開著也維持這個設計，數字跟螢幕寬走、放得下不裁切。
+     只改樣式，功能、語音、結帳流程、紀錄都不動 */
+  :root[data-theme="jun-vinyl"]{
+    color-scheme:dark;
+    --bg:#14100d; --surface:#221a14; --surface-alt:#2e231a;
+    --text:#fff4e0; --dim:#d8c3a5; --border:#8a6a45;
+    --accent:#ff9e2c; --on-accent:#2b1600; --brand-ink:#b35c00;
+    --ink:#fff4e0; --danger:#ff6b6b; --change:#ff7b9c;
+    --cash:#ffb703; --on-cash:#2b1600; --cash-ink:#ffc94d;
+    --on-danger:#2b0606; --on-cash-ink:#2b1600;
+    --step-minus-bg:#14100d; --step-minus-ink:#ffc94d;
+    --bill-on-bg:#fff4e0; --bill-on-ink:#2b1600;
+    --received-bg:#0d0a07; --sheet-bg:#1c150f;
+    --toast-bg:#ff9e2c; --toast-ink:#2b1600;
+    --confirm-shadow:rgba(20,16,13,.95);
+    --total-ink:#fff4e0; --soldout-ink:#a68a68;
+    --d-line:#8a6a45; --d-bw:2px; --d-r:16px; --d-r-tile:8px; --d-r-btn:12px;
+    --d-shadow:0 5px 0 rgba(0,0,0,.55); --d-tile-h:126px; --d-price:#ffc94d; --d-selected-price:#2b1600;
+    --d-num:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;
+    --d-head:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;
+  }
+
+  /* 黑膠唱片骨架：字、數字、按鈕、邊框、留白整台一致 */
+  :root[data-theme="jun-vinyl"] body{font-weight:700}
+  :root[data-theme="jun-vinyl"] .mono,
+  :root[data-theme="jun-vinyl"] .tile-price,
+  :root[data-theme="jun-vinyl"] .step-qty,
+  :root[data-theme="jun-vinyl"] .today-amount,
+  :root[data-theme="jun-vinyl"] .today-meta .num,
+  :root[data-theme="jun-vinyl"] .sale-total,
+  :root[data-theme="jun-vinyl"] .due-amount,
+  :root[data-theme="jun-vinyl"] .sheet-change-amount,
+  :root[data-theme="jun-vinyl"] .received-display,
+  :root[data-theme="jun-vinyl"] .received-input,
+  :root[data-theme="jun-vinyl"] .bills button,
+  :root[data-theme="jun-vinyl"] .pxpay-amount,
+  :root[data-theme="jun-vinyl"] .done-change,
+  :root[data-theme="jun-vinyl"] .done-sums .num{
+    font-family:var(--d-num);font-variant-numeric:tabular-nums;letter-spacing:-0.02em;
+  }
+  :root[data-theme="jun-vinyl"] .tile-name,
+  :root[data-theme="jun-vinyl"] .today-label,
+  :root[data-theme="jun-vinyl"] .due-label,
+  :root[data-theme="jun-vinyl"] .sheet-change-label,
+  :root[data-theme="jun-vinyl"] .received-head label,
+  :root[data-theme="jun-vinyl"] .card h2,
+  :root[data-theme="jun-vinyl"] .pxpay-title,
+  :root[data-theme="jun-vinyl"] .done-change-label{font-family:var(--d-head)}
+  :root[data-theme="jun-vinyl"] button{transition:transform .08s ease,opacity .08s ease}
+  :root[data-theme="jun-vinyl"] button:focus-visible{outline:3px solid var(--change);outline-offset:2px}
+  @media(prefers-reduced-motion:reduce){
+    :root[data-theme="jun-vinyl"] button{transition:none}
+  }
+  :root[data-theme="jun-vinyl"] .wrap{padding-left:14px;padding-right:14px}
+  @media(min-width:640px){ :root[data-theme="jun-vinyl"] .wrap{padding-left:18px;padding-right:18px} }
+  :root[data-theme="jun-vinyl"] main.wrap{gap:14px;padding-top:16px;padding-bottom:28px}
+
+  /* 主畫面：合計大數字，好鈕是主色大鈕 */
+  :root[data-theme="jun-vinyl"] .topbar{background:var(--bg);border-bottom:3px solid var(--accent)}
+  :root[data-theme="jun-vinyl"] .toprow{gap:8px;padding-top:12px;padding-bottom:12px}
+  :root[data-theme="jun-vinyl"] .total-amount{font-size:116px;font-weight:900;line-height:1;color:var(--total-ink)}
+  :root[data-theme="jun-vinyl"] .btn-edit{
+    padding:10px 14px;font-size:18px;font-weight:900;color:var(--ink);
+    border:var(--d-bw) solid var(--d-line);border-radius:var(--d-r-btn);background:var(--surface);
+  }
+  :root[data-theme="jun-vinyl"] .btn-edit.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent);padding:10px 14px}
+  :root[data-theme="jun-vinyl"] .btn-checkout{
+    width:min(118px,30vw);height:min(118px,30vw);border-radius:var(--d-r-btn);
+    font-size:min(76px,20vw);font-weight:900;box-shadow:var(--d-shadow);
+  }
+  :root[data-theme="jun-vinyl"] .btn-checkout:active{transform:translateY(3px)}
+  :root[data-theme="jun-vinyl"] .btn-checkout:disabled{opacity:.35}
+  :root[data-theme="jun-vinyl"] .cartline{border-top:2px dashed var(--d-line);padding:9px 2px;font-size:17px}
+  :root[data-theme="jun-vinyl"] .cartline p{font-weight:800;color:var(--ink)}
+  :root[data-theme="jun-vinyl"] .btn-clear{padding:8px 12px;font-size:18px;font-weight:900;color:var(--danger);border:2px solid var(--danger);border-radius:var(--d-r-btn)}
+
+  /* 菜單磚：選中整磚變主色，加減鈕跟著換 */
+  :root[data-theme="jun-vinyl"] .grid{gap:10px}
+  :root[data-theme="jun-vinyl"] .tile{
+    height:var(--d-tile-h);border-radius:var(--d-r-tile);background:var(--surface);color:var(--ink);
+    border:var(--d-bw) solid var(--d-line);box-shadow:var(--d-shadow);
+  }
+  :root[data-theme="jun-vinyl"] .tile.selected{background:var(--accent);color:var(--on-accent);border-color:var(--on-accent)}
+  :root[data-theme="jun-vinyl"] .tile.soldout{background:var(--bg);color:var(--soldout-ink);border:var(--d-bw) dashed var(--d-line);box-shadow:none}
+  :root[data-theme="jun-vinyl"] .tile-main{gap:3px;padding:2px 6px}
+  :root[data-theme="jun-vinyl"] .tile-name{font-size:min(22px,6vw);font-weight:900;line-height:1.15;white-space:normal;text-align:center;overflow-wrap:break-word}
+  :root[data-theme="jun-vinyl"] .tile-price{font-size:min(27px,7.4vw);font-weight:900;line-height:1.1;color:var(--d-price)}
+  :root[data-theme="jun-vinyl"] .tile.selected .tile-price{color:var(--d-selected-price)}
+  :root[data-theme="jun-vinyl"] .tile.soldout .tile-price{font-size:18px;font-weight:800;color:var(--soldout-ink)}
+  :root[data-theme="jun-vinyl"] .stepper{height:46px;gap:4px;padding:0 6px 8px}
+  :root[data-theme="jun-vinyl"] .stepper button{min-height:38px;border-radius:var(--d-r-btn);font-size:22px;font-weight:900}
+  :root[data-theme="jun-vinyl"] .step-minus{background:var(--step-minus-bg);color:var(--step-minus-ink);box-shadow:inset 0 0 0 2px var(--d-line)}
+  :root[data-theme="jun-vinyl"] .step-plus{background:var(--brand-ink);color:#ffffff}
+  :root[data-theme="jun-vinyl"] .tile.selected .step-minus{background:var(--bg);color:var(--ink);box-shadow:none}
+  :root[data-theme="jun-vinyl"] .tile.selected .step-plus{background:var(--on-accent);color:var(--accent)}
+  :root[data-theme="jun-vinyl"] .step-qty{min-width:26px;font-size:22px;font-weight:900}
+  :root[data-theme="jun-vinyl"] .menu-empty{background:var(--surface);border:var(--d-bw) dashed var(--d-line);border-radius:var(--d-r);padding:44px 16px;font-size:19px;font-weight:800;color:var(--dim)}
+  /* 更強選單同時開：磚再更高、字再更大，還是同一套設計 */
+  :root[data-theme="jun-vinyl"][data-menu-strong="1"] .grid{gap:12px}
+  :root[data-theme="jun-vinyl"][data-menu-strong="1"] .tile{height:calc(var(--d-tile-h) + 28px)}
+  :root[data-theme="jun-vinyl"][data-menu-strong="1"] .tile-name{font-size:min(26px,7vw)}
+  :root[data-theme="jun-vinyl"][data-menu-strong="1"] .tile-price{font-size:min(32px,8.6vw)}
+  :root[data-theme="jun-vinyl"][data-menu-strong="1"] .stepper{height:56px;padding:0 9px 9px}
+  :root[data-theme="jun-vinyl"][data-menu-strong="1"] .stepper button{min-height:47px;font-size:28px}
+  :root[data-theme="jun-vinyl"][data-menu-strong="1"] .step-qty{min-width:30px;font-size:25px}
+
+  /* 今日營業額與銷售紀錄：紀錄用虛線分隔 */
+  :root[data-theme="jun-vinyl"] .today{background:var(--surface);border:var(--d-bw) solid var(--d-line);border-radius:var(--d-r);box-shadow:var(--d-shadow)}
+  :root[data-theme="jun-vinyl"] .today-btn{gap:10px;padding:16px}
+  :root[data-theme="jun-vinyl"] .today-label{font-size:19px;font-weight:900;color:var(--ink)}
+  :root[data-theme="jun-vinyl"] .today-amount{font-size:min(40px,11vw);font-weight:900;color:var(--ink)}
+  :root[data-theme="jun-vinyl"] .today-meta{font-size:16px;font-weight:800;color:var(--cash-ink)}
+  :root[data-theme="jun-vinyl"] .today-meta .num{font-size:min(22px,6.2vw);font-weight:900}
+  :root[data-theme="jun-vinyl"] .today-arrow{font-size:20px;font-weight:900;color:var(--change)}
+  :root[data-theme="jun-vinyl"] .records{border-top:2px dashed var(--d-line);padding:0 16px}
+  :root[data-theme="jun-vinyl"] .records-empty{border-top:2px dashed var(--d-line);padding:16px;font-size:18px;font-weight:800;color:var(--dim)}
+  :root[data-theme="jun-vinyl"] .sale{padding:6px 0;color:var(--ink)}
+  :root[data-theme="jun-vinyl"] .sale + .sale{border-top:2px dashed var(--d-line)}
+  :root[data-theme="jun-vinyl"] .sale-head{gap:10px;padding:13px 0}
+  :root[data-theme="jun-vinyl"] .sale-time{font-size:17px;font-weight:800;color:var(--dim)}
+  :root[data-theme="jun-vinyl"] .sale-summary{font-size:20px;font-weight:800}
+  :root[data-theme="jun-vinyl"] .sale-total{font-size:24px;font-weight:900;color:var(--ink)}
+  :root[data-theme="jun-vinyl"] .sale-arrow{font-size:19px;font-weight:900;color:var(--change)}
+  :root[data-theme="jun-vinyl"] .sale-detail{font-size:19px}
+  :root[data-theme="jun-vinyl"] .sale-items{background:var(--received-bg);border:2px dashed var(--d-line);border-radius:var(--d-r);padding:13px 14px;gap:7px}
+  :root[data-theme="jun-vinyl"] .sale-items .nm{font-weight:800}
+  :root[data-theme="jun-vinyl"] .sale-items .pr{font-weight:900;color:var(--d-price)}
+  :root[data-theme="jun-vinyl"] .sale-sums{margin-top:11px;gap:5px}
+  :root[data-theme="jun-vinyl"] .sale-sums .bold{font-weight:900}
+  :root[data-theme="jun-vinyl"] .cash-ink{color:var(--cash-ink);font-weight:900}
+  :root[data-theme="jun-vinyl"] .change-ink{color:var(--change);font-weight:900}
+  :root[data-theme="jun-vinyl"] .sale-actions{margin-top:11px;gap:7px}
+  :root[data-theme="jun-vinyl"] .sale-actions .hint{font-size:17px;font-weight:800;color:var(--dim)}
+  :root[data-theme="jun-vinyl"] .pill{border-radius:var(--d-r-btn);padding:11px 22px;font-size:18px;font-weight:900}
+  :root[data-theme="jun-vinyl"] .pill-yellow{background:var(--accent);color:var(--on-accent)}
+  :root[data-theme="jun-vinyl"] .pill-green{background:var(--cash-ink);color:var(--on-cash-ink)}
+  :root[data-theme="jun-vinyl"] .pill-red{background:var(--danger);color:var(--on-danger)}
+  :root[data-theme="jun-vinyl"] .pill-ring{box-shadow:inset 0 0 0 2px var(--d-line);padding:11px 18px;color:var(--ink)}
+  :root[data-theme="jun-vinyl"] .pill-void{color:var(--danger);font-weight:900;box-shadow:inset 0 0 0 2px var(--danger);padding:11px 18px}
+
+  /* 設定排：備份、聲音、配色、開關全部同一種鈕 */
+  :root[data-theme="jun-vinyl"] .backup-row{gap:10px}
+  :root[data-theme="jun-vinyl"] .backup-row button,
+  :root[data-theme="jun-vinyl"] .sound-row button,
+  :root[data-theme="jun-vinyl"] .theme-row button,
+  :root[data-theme="jun-vinyl"] .strong-row button,
+  :root[data-theme="jun-vinyl"] .music-row button,
+  :root[data-theme="jun-vinyl"] .spotify-row button,
+  :root[data-theme="jun-vinyl"] .menu-row button,
+  :root[data-theme="jun-vinyl"] .pxpay-row button{
+    background:var(--surface);color:var(--ink);border-radius:var(--d-r-btn);
+    box-shadow:inset 0 0 0 2px var(--d-line);padding:13px 16px;font-size:17px;font-weight:900;
+  }
+  :root[data-theme="jun-vinyl"] .sound-row button.on,
+  :root[data-theme="jun-vinyl"] .theme-row button.on,
+  :root[data-theme="jun-vinyl"] .strong-row button.on,
+  :root[data-theme="jun-vinyl"] .music-row button.on,
+  :root[data-theme="jun-vinyl"] .spotify-row button.on,
+  :root[data-theme="jun-vinyl"] .menu-row button.on,
+  :root[data-theme="jun-vinyl"] .pxpay-row button.on{
+    background:var(--accent);color:var(--on-accent);box-shadow:inset 0 0 0 2px var(--on-accent);
+  }
+  :root[data-theme="jun-vinyl"] .sound-label,
+  :root[data-theme="jun-vinyl"] .theme-label,
+  :root[data-theme="jun-vinyl"] .strong-label,
+  :root[data-theme="jun-vinyl"] .music-label,
+  :root[data-theme="jun-vinyl"] .spotify-label,
+  :root[data-theme="jun-vinyl"] .menu-label,
+  :root[data-theme="jun-vinyl"] .pxpay-label{font-size:18px;font-weight:900;color:var(--ink)}
+  :root[data-theme="jun-vinyl"] .backup-note{font-size:15px;font-weight:700;color:var(--dim)}
+  :root[data-theme="jun-vinyl"] .storage-warn{font-size:17px;font-weight:900;color:var(--danger)}
+  :root[data-theme="jun-vinyl"] .spotify-box{background:var(--surface);border:var(--d-bw) solid var(--d-line);border-radius:var(--d-r);box-shadow:var(--d-shadow);padding:12px}
+  :root[data-theme="jun-vinyl"] .spotify-box iframe{border-radius:10px}
+  :root[data-theme="jun-vinyl"] .spotify-box a{font-size:18px;font-weight:900;color:var(--d-price)}
+
+  /* 編輯菜單：同一張卡 */
+  :root[data-theme="jun-vinyl"] .card{background:var(--surface);border:var(--d-bw) solid var(--d-line);border-radius:var(--d-r);box-shadow:var(--d-shadow);padding:18px}
+  :root[data-theme="jun-vinyl"] .card h2{font-size:21px;font-weight:900;color:var(--ink)}
+  :root[data-theme="jun-vinyl"] .card .sub{font-size:16px;font-weight:700;color:var(--dim)}
+  :root[data-theme="jun-vinyl"] .field label{font-size:16px;font-weight:800;color:var(--dim)}
+  :root[data-theme="jun-vinyl"] .field input,
+  :root[data-theme="jun-vinyl"] .field select,
+  :root[data-theme="jun-vinyl"] .edit-row input[type="text"],
+  :root[data-theme="jun-vinyl"] .edit-row select{
+    background:var(--received-bg);color:var(--ink);border:none;border-radius:10px;
+    box-shadow:inset 0 0 0 2px var(--d-line);padding:11px 14px;font-size:17px;font-weight:800;
+  }
+  :root[data-theme="jun-vinyl"] .btn-add{background:var(--accent);color:var(--on-accent);border-radius:var(--d-r-btn);padding:14px 26px;font-size:18px;font-weight:900;box-shadow:var(--d-shadow)}
+  :root[data-theme="jun-vinyl"] .form-error{font-size:17px;font-weight:800;color:var(--danger)}
+  :root[data-theme="jun-vinyl"] .cat-group h3{font-size:17px;font-weight:900;color:var(--d-price)}
+  :root[data-theme="jun-vinyl"] .edit-list > li{padding:11px 0}
+  :root[data-theme="jun-vinyl"] .edit-list > li + li{border-top:2px dashed var(--d-line)}
+  :root[data-theme="jun-vinyl"] .pill-sm{border-radius:var(--d-r-btn);padding:10px 18px;font-size:16px;font-weight:800}
+  :root[data-theme="jun-vinyl"] .pill-save{background:var(--accent);color:var(--on-accent);font-weight:900;box-shadow:none;padding:10px 22px}
+  :root[data-theme="jun-vinyl"] .pill-soldout{color:var(--dim);box-shadow:inset 0 0 0 2px var(--d-line)}
+  :root[data-theme="jun-vinyl"] .pill-soldout.on{background:var(--danger);color:var(--on-danger);box-shadow:none}
+  :root[data-theme="jun-vinyl"] .pill-delete{color:var(--danger);font-weight:900;box-shadow:inset 0 0 0 2px var(--danger)}
+  :root[data-theme="jun-vinyl"] .pill-del-confirm{background:var(--danger);color:var(--on-danger);font-weight:900}
+  :root[data-theme="jun-vinyl"] .deleted-info .nm{font-size:18px;font-weight:900;color:var(--dim)}
+  :root[data-theme="jun-vinyl"] .deleted-info .pr{font-weight:800;color:var(--dim)}
+  :root[data-theme="jun-vinyl"] .deleted-info .cat{font-size:15px;font-weight:700;color:var(--dim)}
+  :root[data-theme="jun-vinyl"] .edit-hint{font-size:15px;font-weight:700;color:var(--dim)}
+  :root[data-theme="jun-vinyl"] .row-error{font-size:15px;font-weight:800;color:var(--danger)}
+  :root[data-theme="jun-vinyl"] .editor-empty{font-size:17px;font-weight:800;color:var(--dim)}
+
+  /* 底部提示 */
+  :root[data-theme="jun-vinyl"] .toast{background:var(--toast-bg);color:var(--toast-ink);border-radius:var(--d-r-btn);padding:8px 8px 8px 20px;font-size:16px;font-weight:800;box-shadow:var(--d-shadow)}
+  :root[data-theme="jun-vinyl"] .toast .undo{background:var(--accent);color:var(--on-accent);border-radius:var(--d-r-btn);padding:12px 22px;font-size:17px;font-weight:900}
+  :root[data-theme="jun-vinyl"] .toast .close{width:44px;height:44px;font-size:22px;font-weight:900}
+  :root[data-theme="jun-vinyl"] .toast.notice{padding:12px 22px}
+
+  /* 結帳 sheet：點主字色、收收款色、找找零色 */
+  :root[data-theme="jun-vinyl"] .sheet{
+    background:var(--sheet-bg);border-radius:0 0 28px 28px;border-bottom:3px solid var(--accent);
+    padding-left:20px;padding-right:20px;padding-bottom:calc(var(--safe-bottom) + 28px);
+    box-shadow:0 20px 40px rgba(0,0,0,.45);
+  }
+  :root[data-theme="jun-vinyl"] .sheet-head{gap:10px;margin-top:18px}
+  :root[data-theme="jun-vinyl"] .due-label{font-size:27px;font-weight:900;color:var(--ink)}
+  :root[data-theme="jun-vinyl"] .due-amount{font-size:min(76px,19vw);font-weight:900;line-height:1.12;color:var(--ink)}
+  :root[data-theme="jun-vinyl"] .sheet-change-label{font-size:27px;font-weight:900;color:var(--change)}
+  :root[data-theme="jun-vinyl"] .sheet-change-amount{font-size:min(76px,19vw);font-weight:900;line-height:1.12;color:var(--change)}
+  :root[data-theme="jun-vinyl"] .sheet-close{width:50px;height:50px;border-radius:var(--d-r-btn);font-size:30px;font-weight:900;color:var(--ink);background:var(--surface);box-shadow:inset 0 0 0 2px var(--d-line)}
+  :root[data-theme="jun-vinyl"] .sheet-items{margin-top:12px;gap:10px}
+  :root[data-theme="jun-vinyl"] .sheet-items-btn{font-size:22px;font-weight:800;line-height:1.45;color:var(--ink)}
+  :root[data-theme="jun-vinyl"] .sheet-error{font-size:18px;font-weight:800;color:var(--danger)}
+  :root[data-theme="jun-vinyl"] #repeatOrderBtn,
+  :root[data-theme="jun-vinyl"] #repeatSheetBtn{
+    width:50px;height:50px;min-height:50px;border-radius:12px;font-size:15px;font-weight:900;
+    background:var(--surface);color:var(--d-price);box-shadow:inset 0 0 0 2px var(--d-line);
+  }
+  :root[data-theme="jun-vinyl"] .received-box{margin-top:22px}
+  :root[data-theme="jun-vinyl"] .received-head label{font-size:27px;font-weight:900;color:var(--cash-ink)}
+  :root[data-theme="jun-vinyl"] .btn-keyboard{padding:6px 8px;font-size:20px;font-weight:900;color:var(--d-price);text-decoration-thickness:3px}
+  :root[data-theme="jun-vinyl"] .received-display,
+  :root[data-theme="jun-vinyl"] .received-input{
+    background:var(--received-bg);border-radius:var(--d-r);padding:14px 18px;
+    font-size:min(80px,20vw);font-weight:900;line-height:1.12;color:var(--cash-ink);
+    box-shadow:inset 0 0 0 3px var(--cash);
+  }
+  :root[data-theme="jun-vinyl"] .received-input:focus{box-shadow:inset 0 0 0 3px var(--change)}
+  :root[data-theme="jun-vinyl"] .bills{gap:10px}
+  :root[data-theme="jun-vinyl"] .bills button{
+    border-radius:var(--d-r);padding:22px 0;font-size:28px;font-weight:900;
+    background:var(--cash);color:var(--on-cash);box-shadow:var(--d-shadow);
+  }
+  :root[data-theme="jun-vinyl"] .bills button:active{transform:translateY(3px)}
+  :root[data-theme="jun-vinyl"] .bills button.on{background:var(--bill-on-bg);color:var(--bill-on-ink);box-shadow:inset 0 0 0 3px var(--bill-on-ink),var(--d-shadow)}
+  :root[data-theme="jun-vinyl"] .quick-row{margin-top:10px;gap:10px}
+  :root[data-theme="jun-vinyl"] .quick-row button{border-radius:var(--d-r);padding:15px 0;font-size:19px;font-weight:900;color:var(--cash-ink);background:var(--surface);box-shadow:inset 0 0 0 2px var(--d-line)}
+  :root[data-theme="jun-vinyl"] .quick-row .exact{background:var(--accent);color:var(--on-accent);box-shadow:inset 0 0 0 2px var(--on-accent)}
+  :root[data-theme="jun-vinyl"] .quick-row .clear{color:var(--danger);box-shadow:inset 0 0 0 2px var(--danger)}
+  :root[data-theme="jun-vinyl"] .btn-confirm{
+    margin-top:22px;background:var(--accent);color:var(--on-accent);border-radius:calc(var(--d-r) + 6px);
+    box-shadow:0 -8px 20px var(--confirm-shadow),inset 0 0 0 3px var(--on-accent),var(--d-shadow);
+  }
+  :root[data-theme="jun-vinyl"] #confirmBtn{height:108px;font-size:54px;font-weight:900;color:var(--on-accent)}
+  :root[data-theme="jun-vinyl"] #nextOrderBtn{padding:30px 0;font-size:54px;font-weight:900;color:var(--on-accent)}
+
+  /* 全支付掃碼：同一套，掃碼卡白底、金額收款色 */
+  :root[data-theme="jun-vinyl"] .pxpay-btn{margin-top:14px;width:100%;border-radius:var(--d-r);padding:18px 0;font-size:24px;font-weight:900;color:var(--ink);background:var(--surface);box-shadow:inset 0 0 0 3px var(--change)}
+  :root[data-theme="jun-vinyl"] .pxpay-title{margin-top:16px;font-size:32px;font-weight:900;color:var(--ink)}
+  :root[data-theme="jun-vinyl"] .pxpay-amount{font-size:min(84px,21vw);font-weight:900;line-height:1.12;color:var(--cash-ink)}
+  :root[data-theme="jun-vinyl"] .pxpay-items{font-size:22px;font-weight:800;line-height:1.45;color:var(--ink)}
+  :root[data-theme="jun-vinyl"] .pxpay-qr{width:min(280px,76vw);border-radius:var(--d-r);border:3px solid var(--accent);box-shadow:var(--d-shadow)}
+  :root[data-theme="jun-vinyl"] .pxpay-note{font-size:16px;font-weight:800;color:var(--dim)}
+  :root[data-theme="jun-vinyl"] #pxpayDoneBtn{height:92px;font-size:38px;font-weight:900}
+  :root[data-theme="jun-vinyl"] .pxpay-back{margin-top:12px;width:100%;border-radius:var(--d-r);padding:16px 0;font-size:21px;font-weight:900;color:var(--ink);background:var(--surface);box-shadow:inset 0 0 0 2px var(--d-line)}
+
+  /* 結帳完成：找最大，收收款色、點主字色，品項收進卡片 */
+  :root[data-theme="jun-vinyl"] .done{padding-top:24px}
+  :root[data-theme="jun-vinyl"] .done-change-label{font-size:36px;font-weight:900;color:var(--change)}
+  :root[data-theme="jun-vinyl"] .done-change{font-size:min(128px,32vw);font-weight:900;line-height:1.05;color:var(--change)}
+  :root[data-theme="jun-vinyl"] .done-sums{margin-top:14px;font-size:36px;font-weight:900;color:var(--ink)}
+  :root[data-theme="jun-vinyl"] .done-sums>span{gap:8px}
+  :root[data-theme="jun-vinyl"] .done-sums .num{font-size:min(128px,32vw);font-weight:900;line-height:1.05}
+  :root[data-theme="jun-vinyl"] .done-sums .received{color:var(--cash-ink)}
+  :root[data-theme="jun-vinyl"] .done-sums .total{color:var(--ink)}
+  :root[data-theme="jun-vinyl"] .done-items-row{margin-top:16px;grid-template-columns:50px minmax(0,1fr) 50px}
+  :root[data-theme="jun-vinyl"] .done-items{
+    background:var(--surface);border:2px dashed var(--d-line);border-radius:var(--d-r);
+    padding:12px 16px;font-size:22px;font-weight:800;line-height:1.45;color:var(--ink);
+  }
+
+  /* 匯入還原確認 */
+  :root[data-theme="jun-vinyl"] .modal{background:var(--sheet-bg);border:3px solid var(--accent);border-radius:calc(var(--d-r) + 4px);box-shadow:var(--d-shadow);padding:24px 20px}
+  :root[data-theme="jun-vinyl"] .modal h3{font-size:22px;font-weight:900;color:var(--ink)}
+  :root[data-theme="jun-vinyl"] .modal p{font-size:18px;font-weight:700;line-height:1.6;color:var(--ink)}
+  :root[data-theme="jun-vinyl"] .modal .btns button{border-radius:var(--d-r-btn);padding:15px;font-size:19px;font-weight:900}
+  :root[data-theme="jun-vinyl"] .modal .cancel{background:var(--surface);box-shadow:inset 0 0 0 2px var(--d-line);color:var(--ink)}
+  :root[data-theme="jun-vinyl"] .modal .confirm{background:var(--accent);color:var(--on-accent)}
+
+
+  /* 黑膠唱片專屬：唱片紋底光、好鈕是黑膠唱片、磚像封套有書脊 */
+  :root[data-theme="jun-vinyl"] body{
+    background-image:
+      repeating-radial-gradient(circle at 112% -10%, rgba(255,158,44,.10) 0 2px, transparent 2px 14px),
+      radial-gradient(ellipse 80% 320px at 50% -120px, rgba(255,158,44,.20), transparent 65%);
+    background-attachment:fixed;
+  }
+  :root[data-theme="jun-vinyl"] .topbar{background-image:linear-gradient(180deg,#221a14,#14100d)}
+  :root[data-theme="jun-vinyl"] .btn-checkout{
+    border-radius:999px;color:#ffc94d;
+    background:repeating-radial-gradient(circle,#191919 0 3px,#2b2b2b 3px 4px);
+    box-shadow:inset 0 0 0 3px #ff9e2c,inset 0 0 0 10px #191919,inset 0 0 0 12px rgba(255,201,77,.55),0 6px 0 rgba(0,0,0,.55);
+  }
+  :root[data-theme="jun-vinyl"] .tile{box-shadow:inset 7px 0 0 rgba(255,158,44,.30),0 5px 0 rgba(0,0,0,.55)}
+  :root[data-theme="jun-vinyl"] .tile.selected{box-shadow:inset 7px 0 0 rgba(43,22,0,.45),0 5px 0 rgba(0,0,0,.55)}
+  :root[data-theme="jun-vinyl"] .tile.soldout{box-shadow:none}
+  :root[data-theme="jun-vinyl"] .sheet{background-image:linear-gradient(180deg,#2e231a,#1c150f 220px)}
+
+
 </style>
 </head>
 <body>
@@ -440,6 +1610,49 @@ try {
     <button type="button" data-theme-choice="neon-pink" aria-pressed="false">霓虹粉紫</button>
     <button type="button" data-theme-choice="flame" aria-pressed="false">烈焰紅黑</button>
     <button type="button" data-theme-choice="neon-blue" aria-pressed="false">螢光藍黑</button>
+    <button type="button" data-theme-choice="ultra-green" aria-pressed="false">極亮綠</button>
+    <button type="button" data-theme-choice="pure-black" aria-pressed="false">純黑極白</button>
+    <button type="button" data-theme-choice="ultra-pink" aria-pressed="false">極粉紫</button>
+    <button type="button" data-theme-choice="ultra-red" aria-pressed="false">極紅黑</button>
+    <button type="button" data-theme-choice="ultra-yellow" aria-pressed="false">電光黃</button>
+    <button type="button" data-theme-choice="ultra-cyan" aria-pressed="false">極青藍</button>
+    <button type="button" data-theme-choice="van-gogh" aria-pressed="false">梵谷風格</button>
+    <button type="button" data-theme-choice="night-red" aria-pressed="false">夜視紅風格</button>
+    <button type="button" data-theme-choice="night-yellow" aria-pressed="false">夜視黃風格</button>
+    <button type="button" data-theme-choice="night-cyan" aria-pressed="false">夜視青風格</button>
+    <button type="button" data-theme-choice="night-blue" aria-pressed="false">夜視藍風格</button>
+    <button type="button" data-theme-choice="night-purple" aria-pressed="false">夜視紫風格</button>
+    <button type="button" data-theme-choice="jun-coast" aria-pressed="false">君君設計・八冰綠</button>
+    <button type="button" data-theme-choice="jun-vinyl" aria-pressed="false">君君設計・黑膠唱片</button>
+  </div>
+  <div class="strong-row" role="group" aria-label="強介面">
+    <span class="strong-label">強介面</span>
+    <button type="button" data-strong-choice="1" aria-pressed="false">開</button>
+    <button type="button" data-strong-choice="0" aria-pressed="false">關</button>
+  </div>
+  <div class="menu-row" role="group" aria-label="更強選單">
+    <span class="menu-label">更強選單</span>
+    <button type="button" data-menu-strong-choice="1" aria-pressed="false">開</button>
+    <button type="button" data-menu-strong-choice="0" aria-pressed="false">關</button>
+  </div>
+  <div class="music-row" role="group" aria-label="背景音樂">
+    <span class="music-label">音樂</span>
+    <button type="button" data-music-choice="1" aria-pressed="false">開</button>
+    <button type="button" data-music-choice="0" aria-pressed="false">關</button>
+  </div>
+  <div class="spotify-row" role="group" aria-label="Spotify 音樂">
+    <span class="spotify-label">Spotify</span>
+    <button type="button" data-spotify-choice="1" aria-pressed="false">開</button>
+    <button type="button" data-spotify-choice="0" aria-pressed="false">關</button>
+  </div>
+  <div class="spotify-box" id="spotifyBox" hidden>
+    <div id="spotifyEmbed"></div>
+    <a href="https://open.spotify.com/playlist/37i9dQZF1DWWQRwui0ExPn" target="_blank" rel="noopener">在 Spotify 開啟 lofi beats</a>
+  </div>
+  <div class="pxpay-row" role="group" aria-label="全支付掃碼">
+    <span class="pxpay-label">全支付掃碼</span>
+    <button type="button" data-pxpay-choice="1" aria-pressed="false">開</button>
+    <button type="button" data-pxpay-choice="0" aria-pressed="false">關</button>
   </div>
   <p class="storage-warn" id="storageWarn" hidden>這台裝置的瀏覽器不讓存數字，關掉頁面紀錄會不見，請記得按「匯出備份」。</p>
   <p class="backup-note">數字自動存在這台裝置的瀏覽器裡，關掉重開還在。換裝置或清除瀏覽資料前，先匯出備份。</p>
@@ -622,6 +1835,7 @@ var undoSaleTimer = null;
 var undoDelete = null;         // {id,name,price}
 var undoDeleteTimer = null;
 var sheetOpen = false;
+var pxpayOpen = false;        // 全支付掃碼畫面開著
 var receivedText = "";
 var keyboardEnabled = false;
 var sheetError = "";
@@ -669,26 +1883,314 @@ function renderSoundChoice() {
 }
 
 /* 配色可以自己選（OKX 深色 / 原來淺色 / 黑黃強對比 / 霓虹粉紫 /
-   烈焰紅黑 / 螢光藍黑），點一下馬上換；
+   烈焰紅黑 / 螢光藍黑 / 極亮綠 / 純黑極白 / 極粉紫 / 極紅黑 /
+   電光黃 / 極青藍 / 梵谷風格 / 夜視紅黃青藍紫 / 君君設計・八冰綠 /
+   君君設計・黑膠唱片），點一下馬上換；
    選了存在這台裝置的瀏覽器裡，下次打開還是選的那個；沒選過就是深色。
    開頁時 head 的小 script 已先套上，這裡只負責切換與記住。 */
 var THEME_KEY = STORAGE_KEY + "-theme";
-var THEME_OPTIONS = ["dark", "light", "black-yellow", "neon-pink", "flame", "neon-blue"];
-var themeChoice = THEME_OPTIONS.indexOf(document.documentElement.getAttribute("data-theme")) !== -1
-  ? document.documentElement.getAttribute("data-theme") : "dark";
+var THEME_OPTIONS = ["dark", "light", "black-yellow", "neon-pink", "flame", "neon-blue", "ultra-green", "pure-black", "ultra-pink", "ultra-red", "ultra-yellow", "ultra-cyan", "van-gogh", "night-red", "night-yellow", "night-cyan", "night-blue", "night-purple", "jun-coast", "jun-vinyl"];
+var themeChoice = "dark";
+try {
+  var savedThemeChoice = localStorage.getItem(THEME_KEY);
+  if (THEME_OPTIONS.indexOf(savedThemeChoice) !== -1) themeChoice = savedThemeChoice;
+} catch (e) {
+  var attrTheme = document.documentElement.getAttribute("data-theme");
+  if (THEME_OPTIONS.indexOf(attrTheme) !== -1) themeChoice = attrTheme;
+}
 function applyTheme(choice, save) {
   themeChoice = THEME_OPTIONS.indexOf(choice) !== -1 ? choice : "dark";
-  document.documentElement.setAttribute("data-theme", themeChoice);
-  var meta = document.getElementById("colorSchemeMeta");
-  if (meta) meta.setAttribute("content", themeChoice === "light" ? "light" : "dark");
   if (save) {
     try { localStorage.setItem(THEME_KEY, themeChoice); } catch (e) {}
   }
+  syncEffective();
+}
+
+/* 強介面開關：開了字、數字、按鈕、邊框、對比全部更強，關了回原樣；
+   選擇存在這台裝置的瀏覽器裡，下次打開還是選的那個；沒選過預設開。
+   開頁時 head 的小 script 已先套上，這裡只負責切換與記住。 */
+var STRONG_KEY = STORAGE_KEY + "-strong";
+var strongChoice = "1";
+try { if (localStorage.getItem(STRONG_KEY) === "0") strongChoice = "0"; } catch (e) {}
+/* 強介面（夜視風格再更大）合計數字放大後，位數多時自動縮到放得下，不裁切、不擠到好鈕 */
+function fitTotalAmount() {
+  var el = $("totalAmount");
+  if (!el) return;
+  var nightVision = themeChoice.indexOf("night-") === 0;
+  var junDesign = ["jun-coast", "jun-vinyl"].indexOf(themeChoice) !== -1;
+  if (!nightVision && !junDesign && strongChoice !== "1") { el.style.fontSize = ""; return; }
+  var cap = nightVision ? 124 : (junDesign ? 116 : 112);
+  var avail = el.parentElement ? el.parentElement.clientWidth : 0;
+  var len = (el.textContent || "").trim().length || 1;
+  if (!avail) { el.style.fontSize = ""; return; }
+  var size = Math.min(cap, Math.floor(avail / (0.63 * len)));
+  el.style.fontSize = size < cap ? size + "px" : "";
+}
+function applyStrong(choice, save) {
+  strongChoice = choice === "0" ? "0" : "1";
+  if (save) {
+    try { localStorage.setItem(STRONG_KEY, strongChoice); } catch (e) {}
+  }
+  syncEffective();
+}
+
+/* 更強選單開關：開了菜單磚更大更粗、品名價錢更大更粗、邊框更粗、對比更強，
+   關了回原本的選單；選擇存在這台裝置的瀏覽器裡，下次打開還是選的那個；
+   沒選過預設關。開頁時 head 的小 script 已先套上，這裡只負責切換與記住。 */
+var MENU_STRONG_KEY = STORAGE_KEY + "-menu-strong";
+var menuStrongChoice = "0";
+try { if (localStorage.getItem(MENU_STRONG_KEY) === "1") menuStrongChoice = "1"; } catch (e) {}
+function applyMenuStrong(choice, save) {
+  menuStrongChoice = choice === "1" ? "1" : "0";
+  if (save) {
+    try { localStorage.setItem(MENU_STRONG_KEY, menuStrongChoice); } catch (e) {}
+  }
+  syncEffective();
+}
+
+/* 把畫面套成現在選的配色、強介面、更強選單，
+   三排按鈕的亮起狀態跟畫面上看到的一致 */
+function syncEffective() {
+  var root = document.documentElement;
+  root.setAttribute("data-theme", themeChoice);
+  root.setAttribute("data-strong", strongChoice);
+  root.setAttribute("data-menu-strong", menuStrongChoice);
+  var meta = document.getElementById("colorSchemeMeta");
+  if (meta) meta.setAttribute("content", themeChoice === "light" ? "light" : "dark");
   document.querySelectorAll("[data-theme-choice]").forEach(function (btn) {
     var on = btn.getAttribute("data-theme-choice") === themeChoice;
     btn.className = on ? "on" : "";
     btn.setAttribute("aria-pressed", on ? "true" : "false");
   });
+  document.querySelectorAll("[data-strong-choice]").forEach(function (btn) {
+    var on = btn.getAttribute("data-strong-choice") === strongChoice;
+    btn.className = on ? "on" : "";
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  document.querySelectorAll("[data-menu-strong-choice]").forEach(function (btn) {
+    var on = btn.getAttribute("data-menu-strong-choice") === menuStrongChoice;
+    btn.className = on ? "on" : "";
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  fitTotalAmount();
+}
+
+/* 全支付掃碼開關：開了結帳 sheet 才顯示全支付掃碼選項，關了只剩現金結帳；
+   選擇存在這台裝置的瀏覽器裡，下次打開還是選的那個；沒選過預設開。
+   掃碼畫面、金額、品項、語音、結帳流程、紀錄都不動，不真扣款、不接金流。 */
+var PXPAY_KEY = STORAGE_KEY + "-pxpay";
+var pxpayChoice = "1";
+try { if (localStorage.getItem(PXPAY_KEY) === "0") pxpayChoice = "0"; } catch (e) {}
+function applyPxpay(choice, save) {
+  pxpayChoice = choice === "0" ? "0" : "1";
+  if (save) {
+    try { localStorage.setItem(PXPAY_KEY, pxpayChoice); } catch (e) {}
+  }
+  document.querySelectorAll("[data-pxpay-choice]").forEach(function (btn) {
+    var on = btn.getAttribute("data-pxpay-choice") === pxpayChoice;
+    btn.className = on ? "on" : "";
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  if (pxpayChoice === "0") pxpayOpen = false;
+  if (sheetOpen && !done) renderSheet();
+}
+
+/* 背景音樂與 Spotify 音樂：各有開關，開了放、關了停，兩個同時只放一個；
+   選擇存在這台裝置的瀏覽器裡，下次打開還是選的那個；沒選過預設關。
+   背景音樂用 Web Audio 現場產生柔和的和弦加旋律，音量壓得很小，
+   說話聲音一出來還會再自動變小，不蓋掉說話聲音。 */
+var MUSIC_KEY = STORAGE_KEY + "-music";
+var SPOTIFY_KEY = STORAGE_KEY + "-spotify";
+var musicChoice = "0";
+var spotifyChoice = "0";
+try { if (localStorage.getItem(MUSIC_KEY) === "1") musicChoice = "1"; } catch (e) {}
+try { if (localStorage.getItem(SPOTIFY_KEY) === "1") spotifyChoice = "1"; } catch (e) {}
+if (musicChoice === "1" && spotifyChoice === "1") spotifyChoice = "0";
+
+var musicGain = null;
+var musicTimer = null;
+var musicStep = 0;
+var musicNextTime = 0;
+var musicDucked = false;
+var musicNoteIdx = 2;
+var MUSIC_CHORDS = [
+  [261.63, 329.63, 392.00, 493.88],
+  [220.00, 261.63, 329.63, 392.00],
+  [174.61, 220.00, 261.63, 329.63],
+  [196.00, 246.94, 293.66, 392.00]
+];
+var MUSIC_BASS = [130.81, 110.00, 87.31, 98.00];
+var MUSIC_SCALE = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50];
+function musicTone(freq, t, dur, vol, type) {
+  var ctx = ensureAudio();
+  if (!ctx || !musicGain) return;
+  var osc = ctx.createOscillator();
+  var g = ctx.createGain();
+  osc.type = type || "sine";
+  osc.frequency.value = freq;
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(vol, t + Math.min(0.4, dur * 0.3));
+  g.gain.setValueAtTime(vol, t + Math.max(0.4, dur - 0.4));
+  g.gain.linearRampToValueAtTime(0, t + dur);
+  osc.connect(g);
+  g.connect(musicGain);
+  osc.start(t);
+  osc.stop(t + dur + 0.05);
+}
+function musicSchedule() {
+  var ctx = ensureAudio();
+  if (!ctx) return;
+  var beat = 0.85;
+  while (musicNextTime < ctx.currentTime + 0.7) {
+    var bar = Math.floor(musicStep / 4) % 4;
+    if (musicStep % 4 === 0) {
+      MUSIC_CHORDS[bar].forEach(function (f) { musicTone(f, musicNextTime, beat * 4.2, 0.16, "triangle"); });
+      musicTone(MUSIC_BASS[bar], musicNextTime, beat * 4.2, 0.22, "sine");
+    }
+    if (Math.random() < 0.72) {
+      musicNoteIdx += [-2, -1, -1, 0, 1, 1, 2][Math.floor(Math.random() * 7)];
+      musicNoteIdx = Math.max(0, Math.min(MUSIC_SCALE.length - 1, musicNoteIdx));
+      musicTone(MUSIC_SCALE[musicNoteIdx], musicNextTime, beat * 1.6, 0.11, "sine");
+    }
+    musicStep++;
+    musicNextTime += beat;
+  }
+}
+function musicRampTo(vol, secs) {
+  if (!musicGain || !audioCtx) return;
+  musicGain.gain.cancelScheduledValues(audioCtx.currentTime);
+  musicGain.gain.setValueAtTime(musicGain.gain.value, audioCtx.currentTime);
+  musicGain.gain.linearRampToValueAtTime(vol, audioCtx.currentTime + secs);
+}
+function startMusic() {
+  var ctx = ensureAudio();
+  if (!ctx || musicTimer) return;
+  if (!musicGain) {
+    musicGain = ctx.createGain();
+    musicGain.gain.value = 0;
+    var filter = ctx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.value = 1600;
+    musicGain.connect(filter);
+    filter.connect(ctx.destination);
+  }
+  musicRampTo(musicDucked ? 0.012 : 0.045, 0.8);
+  musicStep = 0;
+  musicNextTime = ctx.currentTime + 0.1;
+  musicSchedule();
+  musicTimer = setInterval(musicSchedule, 250);
+}
+function stopMusic() {
+  if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
+  musicRampTo(0, 0.4);
+}
+function setMusicDuck(duck) {
+  musicDucked = duck;
+  if (musicTimer) musicRampTo(duck ? 0.012 : 0.045, 0.25);
+}
+/* 說話的音檔一播，背景音樂先變小；全部播完再回來 */
+document.addEventListener("play", function (e) {
+  if (e.target && e.target.tagName === "AUDIO") setMusicDuck(true);
+}, true);
+function musicUnduckCheck() {
+  var any = false;
+  document.querySelectorAll("audio").forEach(function (a) { if (!a.paused && !a.ended) any = true; });
+  if (!any) setMusicDuck(false);
+}
+document.addEventListener("pause", function (e) {
+  if (e.target && e.target.tagName === "AUDIO") setTimeout(musicUnduckCheck, 60);
+}, true);
+document.addEventListener("ended", function (e) {
+  if (e.target && e.target.tagName === "AUDIO") setTimeout(musicUnduckCheck, 60);
+}, true);
+
+/* Spotify 用官方嵌入播放器放 lofi beats 播放清單，開了顯示並試著播放，
+   關了暫停並收起來；嵌入載不進來時退回一般嵌入框，下方連結一直在。 */
+var spotifyController = null;
+var spotifyApiLoading = false;
+var spotifyWantPlay = false;
+function showSpotify(play) {
+  var box = $("spotifyBox");
+  if (box) box.hidden = false;
+  spotifyWantPlay = !!play;
+  if (spotifyController) {
+    if (play) { try { spotifyController.play(); } catch (e) {} }
+    return;
+  }
+  if (spotifyApiLoading) return;
+  spotifyApiLoading = true;
+  window.onSpotifyIframeApiReady = function (IFrameAPI) {
+    var el = $("spotifyEmbed");
+    if (!el) return;
+    IFrameAPI.createController(el, { uri: "spotify:playlist:37i9dQZF1DWWQRwui0ExPn", width: "100%", height: 152 }, function (controller) {
+      spotifyController = controller;
+      if (spotifyWantPlay && spotifyChoice === "1") {
+        try { controller.play(); } catch (e) {}
+      }
+    });
+  };
+  var s = document.createElement("script");
+  s.src = "https://open.spotify.com/embed/iframe-api/v1";
+  s.async = true;
+  s.onerror = function () {
+    spotifyApiLoading = false;
+    var el = $("spotifyEmbed");
+    if (el && !el.querySelector("iframe")) {
+      var f = document.createElement("iframe");
+      f.src = "https://open.spotify.com/embed/user/spotify/playlist/37i9dQZF1DWWQRwui0ExPn";
+      f.setAttribute("sandbox", "allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox");
+      f.setAttribute("referrerpolicy", "no-referrer");
+      f.setAttribute("loading", "lazy");
+      f.setAttribute("allow", "autoplay; encrypted-media; fullscreen; picture-in-picture");
+      f.title = "Spotify lofi beats";
+      el.appendChild(f);
+    }
+  };
+  document.head.appendChild(s);
+}
+function hideSpotify() {
+  spotifyWantPlay = false;
+  if (spotifyController) {
+    try { spotifyController.pause(); } catch (e) {}
+  }
+  var box = $("spotifyBox");
+  if (box) box.hidden = true;
+  var el = $("spotifyEmbed");
+  if (el && !spotifyController) el.innerHTML = "";
+}
+function renderMusicChoices() {
+  document.querySelectorAll("[data-music-choice]").forEach(function (btn) {
+    var on = btn.getAttribute("data-music-choice") === musicChoice;
+    btn.className = on ? "on" : "";
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  document.querySelectorAll("[data-spotify-choice]").forEach(function (btn) {
+    var on = btn.getAttribute("data-spotify-choice") === spotifyChoice;
+    btn.className = on ? "on" : "";
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+}
+function applyMusic(choice, save) {
+  musicChoice = choice === "1" ? "1" : "0";
+  if (musicChoice === "1" && spotifyChoice === "1") {
+    spotifyChoice = "0";
+    hideSpotify();
+    if (save) { try { localStorage.setItem(SPOTIFY_KEY, "0"); } catch (e) {} }
+  }
+  if (save) { try { localStorage.setItem(MUSIC_KEY, musicChoice); } catch (e) {} }
+  renderMusicChoices();
+  if (musicChoice === "1") startMusic(); else stopMusic();
+}
+function applySpotify(choice, save, play) {
+  spotifyChoice = choice === "1" ? "1" : "0";
+  if (spotifyChoice === "1" && musicChoice === "1") {
+    musicChoice = "0";
+    stopMusic();
+    if (save) { try { localStorage.setItem(MUSIC_KEY, "0"); } catch (e) {} }
+  }
+  if (save) { try { localStorage.setItem(SPOTIFY_KEY, spotifyChoice); } catch (e) {} }
+  renderMusicChoices();
+  if (spotifyChoice === "1") showSpotify(play); else hideSpotify();
 }
 
 var audioCtx = null;
@@ -861,7 +2363,7 @@ function playSound(kind) {
 function beep() { playSound(soundChoice); }
 /* 「好」按鈕單獨用語音說「好」，跟按鍵音分開：點下去只說話、不響按鍵音，
    也不受上面聲音選項（靜音等）影響；其他按鈕照舊響選的那個按鍵音。
-   說「好」用預錄好的音檔 data:audio/mpeg;base64,SUQzAwAAAAEbWkdFT0IAAEnPAAAAYXBwbGljYXRpb24vYzJwYQBjMnBhAGMycGEgbWFuaWZlc3Qgc3RvcmUAAABJpGp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAAEl+anVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTphYmI3ODEwYS1kY2I2LTAyMGItMjAzZS00MTE5ODRlZmFmNjYAAABDV2p1bWIAAAAoanVtZGMyY3MAEQAQgAAAqgA4m3EDYzJwYS5zaWduYXR1cmUAAABDJ2Nib3LShFkCraIBJhghWQKlMIICoTCCAkagAwIBAgIGICYQAgICMAoGCCqGSM49BAMCMIGYMQswCQYDVQQGEwJVUzETMBEGA1UECAwKQ2FsaWZvcm5pYTETMBEGA1UEBwwKTWVubG8gUGFyazENMAsGA1UECgwETWV0YTEnMCUGA1UECwweTWV0YSBNZWRpYSBQcm9jZXNzaW5nIFNlcnZpY2VzMScwJQYDVQQDDB5NZXRhIE1lZGlhIFByb2Nlc3NpbmcgU2VydmljZXMwHhcNMjYxMDAyMjIwMTUzWhcNMjcxMDAyMjIwMTUzWjCBmDELMAkGA1UEBhMCVVMxEzARBgNVBAgMCkNhbGlmb3JuaWExEzARBgNVBAcMCk1lbmxvIFBhcmsxDTALBgNVBAoMBE1ldGExJzAlBgNVBAsMHk1ldGEgTWVkaWEgUHJvY2Vzc2luZyBTZXJ2aWNlczEnMCUGA1UEAwweTWV0YSBNZWRpYSBQcm9jZXNzaW5nIFNlcnZpY2VzMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE09ECySvPeJpuh/sgbMMTAdz+7rVPZXik51sEdf/wnWjkuLCShjPN2fc6OzyLW+apNKJm624PqWeBnnvBxJOxyKN6MHgwDAYDVR0TAQH/BAIwADAOBgNVHQ8BAf8EBAMCB4AwGAYDVR0lAQH/BA4wDAYKKwYBBAGD6F4CATAdBgNVHQ4EFgQUT886UA06fM7a1oV348ZsrgUfwQMwHwYDVR0jBBgwFoAUsg71fRlc3YaV76YywCbMgQhWTvswCgYIKoZIzj0EAwIDSQAwRgIhAI5r34aitqLAL2MFEL493pSPAHdS3FfNhyIp3Xbc3r/CAiEA6NRQkUG1Z4M6ScQt9KfS6hlHPxkbxhYwlde+xYOYXbmiY3BhZFlAGgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGRwYWQyQgAA9lhAFvvSJK9zqO5rBVT9CZqtz0Y67IjVHGONMJjBwUhNDoAOgJANlpneOAc2pK10iOUmcZnjUNnWOg12Dh+ikQAUGAAAAilqdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAAB+mNib3Kmamluc3RhbmNlSUR4JDM0Njk5MmY0LTIyZGItYTg1NS1iZTNhLTRjZDY1OTkyZTQ5OHRjbGFpbV9nZW5lcmF0b3JfaW5mb6JkbmFtZXVNZXRhIE1lZGlhIEZvdW5kYXRpb25rc3BlY1ZlcnNpb25lMi40LjByY3JlYXRlZF9hc3NlcnRpb25zgqJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFgg27uW2ZFkhU/gCVxWKG84vtie+poIkRCvPGByx9/AEFuiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggGOrV0pVgQhlrlf+81Tgm0f0ggfiFoft5JdhWOpsNPelzZ2F0aGVyZWRfYXNzZXJ0aW9uc4GiY3VybHhHc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvY29tLm1ldGEuZ2VuZXJhdGVkLW1lZGlhLXByb3ZlbmFuY2UubWV0YWRhdGFkaGFzaFggdY0uaVd43NPbmq1UmPKdnvIOQUewhz28DRZtCMN01Ulpc2lnbmF0dXJleBlzZWxmI2p1bWJmPWMycGEuc2lnbmF0dXJlY2FsZ2ZzaGEyNTYAAAOvanVtYgAAAClqdW1kYzJhcwARABCAAACqADibcQNjMnBhLmFzc2VydGlvbnMAAAABrmp1bWIAAABeanVtZGpzb24AEQAQgAAAqgA4m3ETY29tLm1ldGEuZ2VuZXJhdGVkLW1lZGlhLXByb3ZlbmFuY2UubWV0YWRhdGEAAAAAGGMyc2gu1S/twvMh0KiekNP/mLuVAAABSGpzb257IkBjb250ZXh0Ijp7IkB2b2NhYiI6InRhZzptZXRhLmNvbSwyMDI2OmMycGE6Z2VuZXJhdGVkLW1lZGlhLXByb3ZlbmFuY2U6IiwibWV0YSI6InRhZzptZXRhLmNvbSwyMDI2OmMycGE6Z2VuZXJhdGVkLW1lZGlhLXByb3ZlbmFuY2U6In0sIkB0eXBlIjoibWV0YTpHZW5lcmF0ZWRNZWRpYVByb3ZlbmFuY2UiLCJtZXRhOnByb3ZlbmFuY2VVcm4iOiJ1cm46dXVpZDphMjZjOTliYy1lNDkwLTQxYjgtOWVlMy0wOGMyMTFlOGQxMzQiLCJtZXRhOnNjaGVtYSI6ImNvbS5tZXRhLmdlbmVyYXRlZC1tZWRpYS1wcm92ZW5hbmNlIiwibWV0YTpzY2hlbWFWZXJzaW9uIjoxfQAAALRqdW1iAAAAQGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaGFzaC5kYXRhAAAAABhjMnNoxIi3lo9NvHL/qT83oDBUnAAAAGxjYm9ypGpleGNsdXNpb25zgaJlc3RhcnQYP2ZsZW5ndGgZSaRjYWxnZnNoYTI1NmRoYXNoWCAILoN3Gzv41AI+27HcO4KYMTfqywkR0o7cFKEX28nxEmNwYWRNAAAAAAAAAAAAAAAAAAAAARxqdW1iAAAAQWp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuYWN0aW9ucy52MgAAAAAYYzJzaMzdeKSe7xpCouQVPfpBuJoAAADTY2JvcqJnYWN0aW9uc4GkZmFjdGlvbmxjMnBhLmNyZWF0ZWRxZGlnaXRhbFNvdXJjZVR5cGV4Rmh0dHA6Ly9jdi5pcHRjLm9yZy9uZXdzY29kZXMvZGlnaXRhbHNvdXJjZXR5cGUvdHJhaW5lZEFsZ29yaXRobWljTWVkaWFtc29mdHdhcmVBZ2VudKJkbmFtZWRNdXNlZ3ZlcnNpb25hMWR3aGVuwHQyMDI2LTEyLTIyVDIwOjQ3OjAwWnJhbGxBY3Rpb25zSW5jbHVkZWT1Q09NTQAAABEAAABlbmcAQUkgR2VuZXJhdGVkUFJJVgAAA9wAAFhNUAA8P3hwYWNrZXQgYmVnaW49JycgaWQ9J1c1TTBNcENlaGlIenJlU3pOVGN6a2M5ZCc/Pgo8eDp4bXBtZXRhIHhtbG5zOng9J2Fkb2JlOm5zOm1ldGEvJz4KPHJkZjpSREYgeG1sbnM6cmRmPSdodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjJz4KPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9JycgeG1sbnM6SXB0YzR4bXBFeHQ9J2h0dHA6Ly9pcHRjLm9yZy9zdGQvSXB0YzR4bXBFeHQvMjAwOC0wMi0yOS8nIHhtbG5zOmRjPSdodHRwOi8vcHVybC5vcmcvZGMvZWxlbWVudHMvMS4xLycgeG1sbnM6eG1wPSdodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvJyB4bWxuczp4bXBNTT0naHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL21tLyc+CjxJcHRjNHhtcEV4dDpEaWdpdGFsU291cmNlVHlwZT5odHRwOi8vY3YuaXB0Yy5vcmcvbmV3c2NvZGVzL2RpZ2l0YWxzb3VyY2V0eXBlL3RyYWluZWRBbGdvcml0aG1pY01lZGlhPC9JcHRjNHhtcEV4dDpEaWdpdGFsU291cmNlVHlwZT4KPGRjOnB1Ymxpc2hlcj48cmRmOkJhZz48cmRmOmxpPk1ldGE8L3JkZjpsaT48L3JkZjpCYWc+PC9kYzpwdWJsaXNoZXI+CjxJcHRjNHhtcEV4dDpBSVN5c3RlbVVzZWQ+TXVzZTwvSXB0YzR4bXBFeHQ6QUlTeXN0ZW1Vc2VkPgo8SXB0YzR4bXBFeHQ6QUlTeXN0ZW1WZXJzaW9uVXNlZD4xPC9JcHRjNHhtcEV4dDpBSVN5c3RlbVZlcnNpb25Vc2VkPgo8eG1wOkNyZWF0ZURhdGU+MjAyNi0xMi0yMlQyMDo0NzoyN1o8L3htcDpDcmVhdGVEYXRlPgo8ZGM6aWRlbnRpZmllcj51cm46dXVpZDplOGMxNjU4OC04YjFjLTQwYjEtYmNlYS0yZTMxYjI0YWQ5YTc8L2RjOmlkZW50aWZpZXI+Cjx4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 直接播放，不靠裝置內建語音合成
+   說「好」用預錄好的音檔 assets/hao.mp3 直接播放，不靠裝置內建語音合成
    （有些手機的語音合成點了沒聲音）；音檔播不了時才退回裝置語音合成。
    自己改名或新增的品項沒有預錄音，點下去就走裝置語音合成說新名字加價錢。 */
 
@@ -1255,7 +2757,7 @@ function beepForButton(target) {
      改名新增的品項走裝置語音，一樣不響按鍵音、不受靜音影響） */
   var speaks = btn && (btn.id === "checkoutBtn" || btn.id === "exactBtn" ||
     btn.id === "plus10Btn" || btn.id === "clearReceivedBtn" || btn.id === "confirmBtn" ||
-    btn.id === "nextOrderBtn" || btn.id === "repeatOrderBtn" || btn.id === "repeatSheetBtn" || btn.hasAttribute("data-bill") ||
+    btn.id === "nextOrderBtn" || btn.id === "pxpayDoneBtn" || btn.id === "repeatOrderBtn" || btn.id === "repeatSheetBtn" || btn.hasAttribute("data-bill") ||
     btn.hasAttribute("data-speak") ||
     btn.hasAttribute("data-item-name"));
   if (btn && !btn.disabled && !btn.hasAttribute("data-sound") && !speaks) beep();
@@ -1779,8 +3281,47 @@ function clearOrder() {
 }
 
 /* ---- 收款畫面 ---- */
+/* 全支付掃碼示意圖：照金額跟品項畫出的方塊圖案，只是畫面示意，
+   不是真的付款碼、掃了不會扣款 */
+function pxpayQrSVG(seedText) {
+  var seed = 2166136261;
+  for (var i = 0; i < seedText.length; i++) {
+    seed ^= seedText.charCodeAt(i);
+    seed = Math.imul(seed, 16777619);
+  }
+  function rand() {
+    seed = Math.imul(seed ^ (seed >>> 15), 2246822507);
+    seed = Math.imul(seed ^ (seed >>> 13), 3266489909);
+    return ((seed ^= seed >>> 16) >>> 0) / 4294967296;
+  }
+  var n = 25;
+  var cells = "";
+  function finder(x0, y0) {
+    for (var y = 0; y < 7; y++) {
+      for (var x = 0; x < 7; x++) {
+        var edge = x === 0 || x === 6 || y === 0 || y === 6;
+        var core = x >= 2 && x <= 4 && y >= 2 && y <= 4;
+        if (edge || core) cells += "M" + (x0 + x) + " " + (y0 + y) + "h1v1h-1z";
+      }
+    }
+  }
+  for (var y = 0; y < n; y++) {
+    for (var x = 0; x < n; x++) {
+      var inFinder = (x < 8 && y < 8) || (x >= n - 8 && y < 8) || (x < 8 && y >= n - 8);
+      if (!inFinder && rand() < 0.44) cells += "M" + x + " " + y + "h1v1h-1z";
+    }
+  }
+  finder(0, 0);
+  finder(n - 7, 0);
+  finder(0, n - 7);
+  return '<svg viewBox="-2 -2 ' + (n + 4) + " " + (n + 4) + '" aria-hidden="true">' +
+    '<rect x="-2" y="-2" width="' + (n + 4) + '" height="' + (n + 4) + '" fill="#ffffff"/>' +
+    '<path d="' + cells + '" fill="#000000"/></svg>';
+}
+
 function openSheet() {
   done = null;
+  pxpayOpen = false;
   sheetError = "";
   receivedText = "";
   keyboardEnabled = false;
@@ -1790,6 +3331,7 @@ function openSheet() {
 }
 function closeSheet() {
   sheetOpen = false;
+  pxpayOpen = false;
   keyboardEnabled = false;
   done = null;
   renderSheet();
@@ -1814,7 +3356,7 @@ function syncReceivedUI() {
   updateSheetAmounts();
 }
 function updateSheetAmounts() {
-  if (!sheetOpen || done) return;
+  if (!sheetOpen || done || pxpayOpen) return;
   var t = total();
   var ch = change();
   $("dueAmount").textContent = Number(t || 0);
@@ -1853,6 +3395,16 @@ function renderSheet() {
       itemsLineHTML(done.lines, "", " ") + "</button>" +
       '<button type="button" id="repeatOrderBtn" aria-label="重複說收多少找多少">重</button></div>' +
       '<button type="button" class="btn-confirm" id="nextOrderBtn">下一單</button></div>';
+  } else if (pxpayOpen && pxpayChoice === "1") {
+    var pxLines = cartLines().map(function (l) { return { name: l.item.name, qty: l.qty }; });
+    html += '<div class="sheet-body pxpay">' +
+      '<p class="pxpay-title">全支付掃碼</p>' +
+      '<p class="pxpay-amount mono">' + Number(total() || 0) + "</p>" +
+      '<p class="pxpay-items">' + itemsLineHTML(pxLines, "", " ") + "</p>" +
+      '<div class="pxpay-qr" role="img" aria-label="全支付掃碼示意圖">' + pxpayQrSVG(total() + "|" + pxLines.map(function (l) { return l.name + l.qty; }).join(" ")) + "</div>" +
+      '<p class="pxpay-note">示意畫面，不會真的扣款</p>' +
+      '<button type="button" class="btn-confirm" id="pxpayDoneBtn" aria-label="掃完了，確認結帳">掃完了</button>' +
+      '<button type="button" class="pxpay-back" id="pxpayBackBtn">返回</button></div>';
   } else {
     var lines = cartLines().map(function (l) { return { name: l.item.name, qty: l.qty }; });
     /* 收標籤、鍵／收切換、數字框整塊在結帳 sheet 最上方，點在它下面；
@@ -1889,6 +3441,7 @@ function renderSheet() {
       '<button type="button" class="mono" id="plus10Btn" aria-label="加 10 元">+10</button>' +
       '<button type="button" class="clear" id="clearReceivedBtn"' + (receivedText === "" ? " disabled" : "") + ">清除</button></div>" +
       '</div>' +
+      (pxpayChoice === "1" ? '<button type="button" class="pxpay-btn" id="pxpayBtn" aria-label="全支付掃碼付款">全支付掃碼 ' + Number(total() || 0) + "</button>" : "") +
       '<button type="button" class="btn-confirm" id="confirmBtn" aria-label="好，確認結帳">好</button></div>';
   }
   html += "</div></div>";
@@ -1909,6 +3462,21 @@ function renderSheet() {
        說話跟按鍵音分開（data-speak），不受靜音選項影響，點了不影響紀錄 */
     var doneLines = done.lines;
     $("doneItemsBtn").onclick = function () { speakItemsQty(doneLines); };
+    return;
+  }
+  if (pxpayOpen && pxpayChoice === "1") {
+    $("pxpayBackBtn").onclick = function () { pxpayOpen = false; renderSheet(); };
+    /* 掃完了：收的金額就是點的金額、找 0，先說好再照常結帳到完成畫面，
+       金額、品項、紀錄跟現金結帳一樣，不真扣款、不接金流 */
+    $("pxpayDoneBtn").onclick = function () {
+      receivedText = String(total());
+      pxpayOpen = false;
+      var doneBefore = done;
+      speakSequence(["haoAudio"], function () {
+        if (done && done !== doneBefore) speakDone(done.result.received, done.result.change);
+      });
+      completeSale(true);
+    };
     return;
   }
   $("sheetCloseBtn").onclick = closeSheet;
@@ -1940,6 +3508,8 @@ function renderSheet() {
   root.querySelectorAll("[data-bill]").forEach(function (btn) {
     btn.onclick = function () { tapBill(Number(btn.getAttribute("data-bill"))); };
   });
+  var pxpayBtn = $("pxpayBtn");
+  if (pxpayBtn) pxpayBtn.onclick = function () { pxpayOpen = true; renderSheet(); };
   $("exactBtn").onclick = function () { receivedText = String(total()); syncReceivedUI(); speakReceivedAndChange(received(), change()); };
   $("plus10Btn").onclick = function () { receivedText = String(received() + 10); syncReceivedUI(); speakReceivedAndChange(received(), change()); };
   $("clearReceivedBtn").onclick = function () { receivedText = ""; syncReceivedUI(); speakReceivedAndChange(received(), change()); };
@@ -1990,6 +3560,7 @@ function completeSale(deferDoneSpeech) {
   cart = {};
   receivedText = "";
   sheetError = "";
+  pxpayOpen = false;
   renderHeader();
   renderMenuSection();
   renderToday();
@@ -2088,9 +3659,48 @@ document.querySelectorAll("[data-sound]").forEach(function (btn) {
 });
 renderSoundChoice();
 document.querySelectorAll("[data-theme-choice]").forEach(function (btn) {
-  btn.onclick = function () { applyTheme(btn.getAttribute("data-theme-choice"), true); };
+  btn.onclick = function () {
+    applyTheme(btn.getAttribute("data-theme-choice"), true);
+  };
 });
 applyTheme(themeChoice, false);
+
+document.querySelectorAll("[data-strong-choice]").forEach(function (btn) {
+  btn.onclick = function () {
+    applyStrong(btn.getAttribute("data-strong-choice"), true);
+  };
+});
+applyStrong(strongChoice, false);
+document.querySelectorAll("[data-menu-strong-choice]").forEach(function (btn) {
+  btn.onclick = function () {
+    applyMenuStrong(btn.getAttribute("data-menu-strong-choice"), true);
+  };
+});
+applyMenuStrong(menuStrongChoice, false);
+document.querySelectorAll("[data-pxpay-choice]").forEach(function (btn) {
+  btn.onclick = function () { applyPxpay(btn.getAttribute("data-pxpay-choice"), true); };
+});
+applyPxpay(pxpayChoice, false);
+if (window.MutationObserver) {
+  new MutationObserver(fitTotalAmount).observe($("totalAmount"), { childList: true, characterData: true, subtree: true });
+}
+window.addEventListener("resize", fitTotalAmount);
+document.querySelectorAll("[data-music-choice]").forEach(function (btn) {
+  btn.onclick = function () { applyMusic(btn.getAttribute("data-music-choice"), true); };
+});
+document.querySelectorAll("[data-spotify-choice]").forEach(function (btn) {
+  btn.onclick = function () { applySpotify(btn.getAttribute("data-spotify-choice"), true, true); };
+});
+renderMusicChoices();
+if (spotifyChoice === "1") showSpotify(false);
+/* 音樂上次是開的：瀏覽器規定要有操作才能出聲，第一次點畫面就開始放 */
+if (musicChoice === "1") {
+  var startSavedMusic = function () {
+    document.removeEventListener("pointerdown", startSavedMusic, true);
+    if (musicChoice === "1") startMusic();
+  };
+  document.addEventListener("pointerdown", startSavedMusic, true);
+}
 
 if (!storageOK) $("storageWarn").hidden = false;
 saveState();
