@@ -22,6 +22,13 @@
 // 48 <audio> tags total); 1.3 deletedMenu migration kept OUTSIDE the sales
 // forEach (v2.4 caught it inside: it ran once per sale and duplicated the
 // deleted item); sw.js cache v14; versionCode 16, versionName 2.5.
+// v2.6 port of the 點收找 live copy (2026-12-24 00:30, v130): PX Pay real QR
+// (scan + done screens, demo QR removed); settings button 設; done button 好;
+// 收你／總共／找你 speech (收你+元、找你+元，找 0 不念，兩邊 0 安靜；找你格只念找你)；
+// items row shows 單價加 ×杯數 (1 杯也寫 ×1杯), tap / checkout press / change
+// auto-speak items+total with 總共加元；sheet 重 button removed (done 重 stays)；
+// AndroidTTS bridge + 1.3 deletedMenu migration kept verbatim; sw.js cache v15;
+// versionCode 17, versionName 2.6.
 // v2.4 port of the 點收找 v88 copy: checkout-sheet items row is a speak button
 // (sheetItemsBtn, speakItemsQty shared with the done screen); the v2.2 MIME fix
 // (data:audio/mpeg, 0 octet-stream) and the v2.3 AndroidTTS bridge are kept
@@ -494,9 +501,9 @@ check("sheet order: 收到現金在應收上面",
   $("sheetRoot", doc).innerHTML.indexOf("receivedDisplay") !== -1 &&
   $("sheetRoot", doc).innerHTML.indexOf("receivedDisplay") < $("sheetRoot", doc).innerHTML.indexOf("dueAmount"));
 check("sheet open: 點 60", $("dueAmount", doc).textContent === "60", $("dueAmount", doc).textContent);
-check("sheet shows items line 紅茶2 (no ×)", (() => {
+check("sheet shows items line 紅茶30×2杯 (v119-v125: price + ×cups)", (() => {
   const t = $("sheetRoot", doc).querySelector(".sheet-items").textContent;
-  return t.includes("紅茶2") && !t.includes("×");
+  return t.includes("紅茶30×2杯");
 })());
 check("sheet has no 折扣 button (removed)", !$("sheetRoot", doc).querySelector("#addDiscountBtn"));
 check("sheet keyboard toggle shows 鍵", $("keyboardBtn", doc).textContent === "鍵");
@@ -814,7 +821,7 @@ setInput($("receivedInput", doc), "50");
 check("keyboard input $50: still short", sb.received() === 50 && sb.change() === -10);
 check("confirm disabled when short", $("confirmBtn", doc).disabled === true);
 check("confirm shows 好 and is disabled when short", $("confirmBtn", doc).textContent === "好" && $("confirmBtn", doc).disabled === true);
-check("sheet =找 shows 0 when short", $("sheetRoot", doc).querySelector(".sheet-change-label").textContent === "=找" &&
+check("sheet 找你 shows 0 when short (v118: =找 label is now 找你)", $("sheetRoot", doc).querySelector(".sheet-change-label").textContent === "找你" &&
   $("sheetChangeAmount", doc).textContent === "0");
 setInput($("receivedInput", doc), "100");
 check("keyboard input $100: change $40", sb.change() === 40);
@@ -828,7 +835,7 @@ check("× closes sheet without sale", sb.state.sales.length === 0 && $("sheetRoo
 // ---- Test 18: v27 port — one-char labels, no $, green cash box, 鍵/收, done screen, 合/編, bold+big numbers, bigger records ----
 check("money() has no $: 1234 -> 1,234, 0 -> 0", sb.money(1234) === "1,234" && sb.money(0) === "0", sb.money(1234));
 check("no currency $ in index.html", !/\$\d/.test(html) && !html.includes('"$"'));
-check("sw.js cache is v14", fs.readFileSync(path.join(__dirname, "sw.js"), "utf8").includes("xindian-cashregister-v14"));
+check("sw.js cache is v15", fs.readFileSync(path.join(__dirname, "sw.js"), "utf8").includes("xindian-cashregister-v15"));
 check("main screen has no 點 label (removed)", !html.includes('<span class="total-label">點</span>'));
 
 ctx = loadFresh(makeStore());
@@ -838,12 +845,12 @@ sb.addToCart(1); // 紅茶 $30
 sb.addToCart(2); // 青茶 $35 -> total 65
 check("main screen total has no $", $("totalAmount", doc).textContent === "65");
 sb.openSheet();
-check("sheet label +收", $("sheetRoot", doc).innerHTML.includes(">+收</label>"));
-check("sheet label -點", $("sheetRoot", doc).innerHTML.includes('<p class="due-label">-點</p>'));
+check("sheet label 收你 (v118: +收 is now 收你)", $("sheetRoot", doc).innerHTML.includes(">收你</label>"));
+check("sheet label 總共 (v118: -點 is now 總共)", $("sheetRoot", doc).innerHTML.includes('<p class="due-label">總共</p>'));
 check("sheet has no 折扣 button", !$("sheetRoot", doc).querySelector("#addDiscountBtn"));
 check("sheet keyboard toggle shows 鍵", $("keyboardBtn", doc).textContent === "鍵");
 sb.tapBill(100);
-check("sheet =找 shows 35 once received is enough", $("sheetRoot", doc).querySelector(".sheet-change-label").textContent === "=找" &&
+check("sheet 找你 shows 35 once received is enough (v118: =找 label is now 找你)", $("sheetRoot", doc).querySelector(".sheet-change-label").textContent === "找你" &&
   $("sheetChangeAmount", doc).textContent === "35");
 check("sheet has no old changeLabel/changeAmount ids", !doc.querySelector("#changeLabel") && !doc.querySelector("#changeAmount"));
 check("cash box number green (cash-ink)", /\.received-display\{[^}]*color:var\(--cash-ink\)/.test(styleText) &&
@@ -1038,9 +1045,9 @@ sb = ctx.sb; doc = ctx.doc;
 sb.addToCart(1); // 紅茶 $30
 sb.addToCart(2); // 青茶 $35 -> total 65
 sb.openSheet();
-check("v24-v38: sheet items 紅茶1 青茶1 (space, no ×, no 、)", (() => {
+check("v24-v38: sheet items 紅茶30×1杯 青茶35×1杯 (v119-v125: price + ×cups, space join)", (() => {
   const t = $("sheetRoot", doc).querySelector(".sheet-items").textContent;
-  return t.includes("紅茶1 青茶1") && !t.includes("×") && !t.includes("、");
+  return t.includes("紅茶30×1杯 青茶35×1杯") && !t.includes("、");
 })());
 check("v24-v38: sheet =找 shows 0 when nothing received",
   $("sheetChangeAmount", doc).textContent === "0");
@@ -1082,15 +1089,16 @@ check("v24-v38: main total 1090 no comma; sheet =找 815 (1000-185)", (() => {
 
 // ---- Test 23: v87 voice + v2.2 port ----
 check("v87: SPEECH_RATE is 1.5", html.includes("var SPEECH_RATE = 1.5"));
-check("v87: 48 audio tags, 47 distinct inlined MP3 blobs as data:audio/mpeg", (() => {
+check("v87: 53 audio tags, 52 distinct inlined MP3 blobs as data:audio/mpeg", (() => {
   const tags = [...html.matchAll(/<audio[^>]*>/g)];
   const blobs = [...html.matchAll(/data:audio\/mpeg;base64,([A-Za-z0-9+/=]+)/g)];
   const crypto = require("crypto");
   const distinct = new Set(blobs.map((b) => crypto.createHash("sha256").update(Buffer.from(b[1], "base64")).digest("hex")));
-  // v2.5: the 48th tag is the dynamic <audio id="speechQueueAudio"> player
-  // (no src of its own); the 47 inlined blobs are all distinct ID3 MP3s
+  // v2.6: the 53rd tag is the dynamic <audio id="speechQueueAudio"> player
+  // (no src of its own); the 52 inlined blobs are all distinct ID3 MP3s
+  // (47 in v2.5 + 5 new: 你 ni, 總共 zongGong, 元 yuan2, 兩 num-liang3, 杯 bei1)
   const bare = tags.filter((t) => !t[0].includes("data:audio"));
-  return tags.length === 48 && blobs.length === 47 && distinct.size === 47 &&
+  return tags.length === 53 && blobs.length === 52 && distinct.size === 52 &&
     blobs.every((b) => Buffer.from(b[1], "base64").subarray(0, 3).toString() === "ID3") &&
     bare.length === 1 && bare[0][0].includes('id="speechQueueAudio"');
 })());
@@ -1099,7 +1107,7 @@ check("v87: no data:application/octet-stream audio left (WebView/Chrome refuses 
 check("v87: hao + confirm-checkout + item audio ids present",
   ["haoAudio", "confirmCheckoutAudio", "item-hong-cha", "item-qing-cha", "num-bai3", "num-qian1", "zhao", "shou", "dian"]
     .every((id) => html.includes('id="' + id + '"')));
-check("v87: repeat-speech buttons exist (sheet + done)", html.includes("repeatSheetBtn") && html.includes("repeatOrderBtn"));
+check("v2.6: sheet repeat button removed (v128), done repeat button stays", !html.includes("repeatSheetBtn") && html.includes("repeatOrderBtn"));
 check("v87: confirm button label is 好 in sheet HTML", html.includes('aria-label="好，確認結帳">好</button>'));
 check("v87: title is 新店收銀機, STORAGE_KEY v3, sw registration present",
   html.includes("<title>新店收銀機</title>") &&
@@ -1197,7 +1205,7 @@ check("v88: sheet items row is a speak button (sheetItemsBtn, data-speak, not a 
   code.includes('speakItemsQty(cartLines()') &&
   !/\.sheet-items p\{/.test(styleText));
 check("v88: done screen still uses the same speakItemsQty (shared function, not speakDoneItems)",
-  code.includes('function speakItemsQty(lines)') && !code.includes("speakDoneItems"));
+  code.includes('function speakItemsQty(lines, totalAmount)') && !code.includes("speakDoneItems"));
 check("v88: tapping the sheet items row speaks the items via AndroidTTS for custom items", (() => {
   const c = loadFresh(makeStore());
   const sb = c.sb; const doc = c.doc;
@@ -1221,7 +1229,7 @@ check("v88: tapping the sheet items row speaks the items via AndroidTTS for cust
   };
   const before = sb.itemCount();
   click(btn);
-  return calls.length === 1 && calls[0] === "四季春一" &&
+  return calls.length === 1 && calls[0] === "四季春四十五、一杯" &&
     sb.itemCount() === before && sb.state.sales.length === 0;
 })());
 check("v88: sheet items row still shows the items line (no layout change)", (() => {
@@ -1274,9 +1282,64 @@ check("v2.5: 1.3 deletedMenu migration sits OUTSIDE the sales forEach", (() => {
   const forEachClose = code.indexOf("\n  });", salesForEach);
   return mig > forEachClose;
 })());
-check("v2.5: sw.js cache is v14", (() => {
+// ---- Test 27: v2.6 port of the 點收找 live copy (2026-12-24 00:30, v130) ----
+// v102-v106 全支付掃碼與完成畫面改放真的個人 QR（陽光男孩，客人掃碼自己輸金額轉帳），
+// 示意 QR 與「示意畫面，不會真的扣款」拿掉；v107 主畫面多一顆「設」小鈕，設定搬上去展開；
+// v108 完成畫面下一單改成「好」一個字；v109-v118 收你／總共／找你三格與面額、剛好／+10／清除
+// 按了會說話；v119-v125 品項那排顯示單價加 ×杯數、1 杯也寫 ×1杯、按了念品項加總共；
+// v123 按下結帳按鈕先念品項加總共再開 sheet、sheet 開著換品項自動再念；
+// v126-v127 面額與剛好／+10／清除按了念收你加元、找你加元，找 0 不念、兩個都 0 安靜；
+// v128 收你／找你兩格按了念收你加元、找你加元，結帳 sheet 的重鈕拿掉；
+// v129 開始那句總共後面加元；v130 找你那格按了只念找你加元。
+check("v2.6: PX Pay shows the real personal QR (2 inlined JPEGs, scan + done), demo QR gone",
+  (html.match(/data:image\/jpeg;base64/g) || []).length === 2 &&
+  html.includes('class="pxpay-qr"') && html.includes("done-pxpay") &&
+  !html.includes("示意畫面") && !html.includes("不會真的扣款") &&
+  !html.includes(".pxpay-qr svg"));
+check("v2.6: settings button 設 expands the settings panel in place",
+  html.includes('id="settingsBtn"') && html.includes('id="settingsPanel"') &&
+  code.includes('$("settingsBtn").onclick = function () {') &&
+  code.includes("panel.hidden = !open;"));
+check("v2.6: pressing checkout speaks items+total first, then opens the sheet",
+  code.includes('$("checkoutBtn").onclick = function () { speakSheetItemsAndTotal(); openSheet(); }') &&
+  code.includes("function speakSheetItemsAndTotal()") &&
+  code.includes("speakItemsQty(cartLines().map(function (l) {"));
+check("v2.6: items+total speech ends with 總共+數字+元",
+  code.includes('["zongGong"].concat(chineseNumberAudioIds(totalAmount)).concat(["yuan2"])'));
+check("v2.6: sheet items row tap speaks items+total (not just items)",
+  code.includes('$("sheetItemsBtn").onclick = function () {') &&
+  code.includes("}), total());"));
+check("v2.6: sheet re-speaks items+total when items change while open",
+  code.includes("function speakSheetItemsAndTotalIfChanged()") &&
+  code.includes("speakSheetItemsAndTotalIfChanged();"));
+check("v2.6: items row always shows ×N杯, 1 cup included", (() => {
+  const c = loadFresh(makeStore());
+  const sb = c.sb; const doc = c.doc;
+  sb.addToCart(1); // 紅茶 $30
+  sb.addToCart(2); sb.addToCart(2); // 青茶 $35 x2
+  sb.openSheet();
+  const t = $("sheetRoot", doc).querySelector(".sheet-items").textContent;
+  return t.includes("紅茶30×1杯") && t.includes("青茶35×2杯");
+})());
+check("v2.6: bills / 剛好 / +10 / 清除 / 收你 speak 收你+元、找你+元, 0 skipped, both 0 silent",
+  code.includes("function speakBillReceivedAndChange(receivedAmount, changeAmount)") &&
+  code.includes('if (receivedValue > 0) ids = ids.concat(["shou", "ni"])') &&
+  code.includes('if (changeValue > 0) ids = ids.concat(["zhao", "ni"])') &&
+  code.includes("if (!ids.length) { stopSpeech(); return; }"));
+check("v2.6: 找你 big number speaks only 找你+元, silent at 0",
+  code.includes("function speakSheetChangeOnly(changeAmount)") &&
+  code.includes('$("sheetChangeBtn").onclick = function () { speakSheetChangeOnly(change()); };') &&
+  code.includes("if (!(changeValue > 0)) { stopSpeech(); return; }"));
+check("v2.6: 總共 big number still speaks only 總共+數字, no 元",
+  code.includes("function speakSheetDue(amount) {") &&
+  code.includes('speakSequence(["zongGong"].concat(chineseNumberAudioIds(amount)));'));
+check("v2.6: new pre-recorded audio ids exist (你 / 總共 / 元 / 兩 / 一 / 杯)",
+  ["ni", "zongGong", "yuan2", "num-liang3", "num-yi1", "bei1"].every((id) => html.includes('id="' + id + '"')));
+check("v2.6: 1杯 speaks 一杯, 2杯 speaks 兩杯 (not 二杯)",
+  code.includes('l.qty === 2 ? ["num-liang3"]') && code.includes('(l.qty === 2 ? "兩" : chineseNumberText(l.qty)) + "杯"'));
+check("v2.6: sw.js cache is v15", (() => {
   const sw = fs.readFileSync(path.join(__dirname, "sw.js"), "utf8");
-  return sw.includes('var CACHE = "xindian-cashregister-v14"');
+  return sw.includes('var CACHE = "xindian-cashregister-v15"');
 })());
 
 console.log(failures === 0 ? "\nALL TESTS PASSED" : "\n" + failures + " TEST(S) FAILED");
